@@ -1,3 +1,2 @@
 # cuda-kernels
 CUDA kernel optimization: RMSNorm, GEMM, ...
-# CUDA Kernels

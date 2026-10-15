@@ -14,31 +14,54 @@
    __global__ void vec_add_kernel(const float* a, const float* b, float* c, int n) {
     int i = blockIdx.x * blockDim.x+ threadIdx.x;
     if (i<n) {
-        c[i] = a[i] + b[i];
+       c[i] = a[i] + b[i];
     }
 }
 
 int main() {
     int n = 1000;
-    // 1. 用 cudaMalloc 分配三个数组的显存（用 CUDA_CHECK 包住）
-    float* d_a,* d_b,* d_c;
+    float *h_a= (float*)malloc(n*sizeof(float));
+    float *h_b= (float*)malloc(n*sizeof(float));
+    float *h_c= (float*)malloc(n*sizeof(float));
+    for(int k=0;k<n;k++){
+      h_a[k]=k;
+      h_b[k]=2*k;
+    }
+
+   float* d_a,* d_b,* d_c;
     CUDA_CHECK(cudaMalloc(&d_a,n*sizeof(float)));
     CUDA_CHECK(cudaMalloc(&d_b,n*sizeof(float)));
     CUDA_CHECK(cudaMalloc(&d_c,n*sizeof(float)));
 
-    // 2. 计算 block 数：threads = 256，blocks = ?
+    CUDA_CHECK(cudaMemcpy(d_a,h_a,n*sizeof(float),cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(d_b,h_b,n*sizeof(float),cudaMemcpyHostToDevice));
+
     int threads=256;
-    int blocks =(n+ threads-1)/threads;
-    // 3. 启动 kernel：vec_add_kernel<<<blocks, threads>>>(...)
+    int blocks =(n+threads-1)/threads;
     vec_add_kernel<<<blocks,threads>>>(d_a,d_b,d_c,n);
-    // 4. 启动 kernel 后检查错误：CUDA_CHECK(cudaGetLastError())
     CUDA_CHECK(cudaGetLastError());
-    // 5. 等 GPU 执行完：CUDA_CHECK(cudaDeviceSynchronize())
     CUDA_CHECK(cudaDeviceSynchronize());
-    // 6. 用 cudaFree 释放显存
+    CUDA_CHECK(cudaMemcpy(h_c, d_c,n*sizeof(float),cudaMemcpyDeviceToHost));
+    printf("kernel finish running\n");
+
+    bool signal=true;
+    for(int t=0;t<n;t=t+1){
+    if(h_c[t]!=3*t){
+      printf("mismatch at %d,got %f,expected %d\n",t,h_c[t],3*t);
+      signal=false;
+      break;}
+    }
+    if(signal){
+      printf("PASS\n");
+    }else{
+      printf("Fail\n");
+    }
+    
     CUDA_CHECK(cudaFree(d_a));
     CUDA_CHECK(cudaFree(d_b));
     CUDA_CHECK(cudaFree(d_c));
-    printf("kernel 运行完成\n");
+    free(h_a);
+    free(h_b);
+    free(h_c);
     return 0;
 }

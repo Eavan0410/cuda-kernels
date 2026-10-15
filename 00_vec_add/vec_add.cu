@@ -97,14 +97,7 @@ int main()
          break;
       }
    }
-   if (signal)
-   {
-      printf("PASS\n");
-   }
-   else
-   {
-      printf("Fail\n");
-   }
+   printf("%s\n", signal ? "PASS" : "Fail");
 
    CUDA_CHECK(cudaFree(d_a));
    CUDA_CHECK(cudaFree(d_b));

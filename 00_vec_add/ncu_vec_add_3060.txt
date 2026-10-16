@@ -1,0 +1,86 @@
+==PROF== Connected to process 6928 (/home/eavan/cuda-kernels/00_vec_add/test)
+==PROF== Profiling "vec_add_kernel": 0%....50%....100% - 8 passes
+avg time: 7132.64 us, bandwidth: 112.9 GB/s, utilization: 33.6%
+kernel finish running
+PASS
+==PROF== Disconnected from process 6928
+[6928] test@127.0.0.1
+  vec_add_kernel(const float *, const float *, float *, int) (262144, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         5.99
+    SM Frequency                    Mhz       817.48
+    Elapsed Cycles                cycle      2413032
+    Memory Throughput                 %        94.75
+    DRAM Throughput                   %        94.75
+    Duration                         ms         2.95
+    L1/TEX Cache Throughput           %        30.23
+    L2 Cache Throughput               %        46.01
+    SM Active Cycles              cycle   2407202.33
+    Compute (SM) Throughput           %        23.21
+    ----------------------- ----------- ------------
+
+    INF   This workload is utilizing greater than 80.0% of the available compute or memory performance of the device.   
+          To further improve performance, work will likely need to be shifted from the most utilized to another unit.   
+          Start by analyzing DRAM in the Memory Workload Analysis section.                                              
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   256
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                 262144
+    Registers Per Thread             register/thread              16
+    Shared Memory Configuration Size           Kbyte            8.19
+    Driver Shared Memory Per Block       Kbyte/block            1.02
+    Dynamic Shared Memory Per Block       byte/block               0
+    Static Shared Memory Per Block        byte/block               0
+    # SMs                                         SM              30
+    Stack Size                                                  1024
+    Threads                                   thread        67108864
+    # TPCs                                                        15
+    Enabled TPC IDs                                              all
+    Uses Green Context                                             0
+    Waves Per SM                                             1456.36
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block           16
+    Block Limit Shared Mem                block            8
+    Block Limit Warps                     block            6
+    Theoretical Active Warps per SM        warp           48
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        77.91
+    Achieved Active Warps Per SM           warp        37.40
+    ------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 22.09%                                                                                    
+          The difference between calculated theoretical (100.0%) and measured achieved occupancy (77.9%) can be the     
+          result of warp scheduling overheads or workload imbalances during the kernel execution. Load imbalances can   
+          occur between warps within a block as well as across blocks of the same kernel. See the CUDA Best Practices   
+          Guide (https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy) for more details on     
+          optimizing occupancy.                                                                                         
+
+    Section: GPU and Memory Workload Distribution
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    Average DRAM Active Cycles       cycle     16766632
+    Total DRAM Elapsed Cycles        cycle    106173440
+    Average L1 Active Cycles         cycle   2407202.33
+    Total L1 Elapsed Cycles          cycle     72271220
+    Average L2 Active Cycles         cycle   2274476.38
+    Total L2 Elapsed Cycles          cycle     54724920
+    Average SM Active Cycles         cycle   2407202.33
+    Total SM Elapsed Cycles          cycle     72271220
+    Average SMSP Active Cycles       cycle   2405410.34
+    Total SMSP Elapsed Cycles        cycle    289084880
+    -------------------------- ----------- ------------
+

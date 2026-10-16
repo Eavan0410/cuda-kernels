@@ -68,3 +68,8 @@ Testing/
 .cache/
 .vscode/
 test
+build/
+*.so
+*.egg-info/
+__pycache__/
+build.log

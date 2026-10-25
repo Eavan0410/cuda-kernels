@@ -33,9 +33,13 @@ cuda-kernels/
 
 ## 环境
 
-- 开发与正确性验证：RTX 3060 Laptop GPU
-- 性能评测：优云智算 RTX 4090（待完成）
-- 系统：Linux
-- CUDA Toolkit：12.8（当前开发环境）
-- Python 扩展：PyTorch、pybind11
-- 性能分析：CUDA Event、Nsight Compute
+| 用途 | 机器 | 说明 |
+| --- | --- | --- |
+| 开发与正确性验证 | RTX 3060 Laptop GPU（sm_86，WSL），`ssh 3060` | CUDA 12.8、PyTorch、pybind11、Nsight Compute |
+| 性能评测（优先） | GCP L4 24 GB（sm_89），`ssh l4` | 课程额度；nvcc 12.8，`ncu` 需 `sudo $(which ncu) ...` |
+| 性能评测 / 大显存 | 优云 RTX 4090 48 GB（sm_89），`ssh 4090` | 驱动 580，nvcc 12.8；与 L4 同为 Ada 架构 |
+
+- 编译扩展时同时覆盖两种架构：`TORCH_CUDA_ARCH_LIST="8.6;8.9" python setup.py build_ext --inplace`
+- 在 L4 / 4090 上用 conda 环境 `hw`（torch 2.9.0+cu128，与系统 nvcc 12.8 匹配）
+- 性能分析：CUDA Event、Nsight Compute、Nsight Systems
+- 同一个算子的性能数字在同一台机器上测，记录时注明 GPU 型号

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <cuda_runtime.h>
 #include <cublas_v2.h>
 #include <math.h> 
@@ -11,16 +12,14 @@
         printf ("%s %d CUDA: %s\n", __FILE__,  __LINE__, cudaGetErrorString(e));  \
 }
 
-// dim3 dimGrid(M);
-// dim3 dimBlock(32);
-// 适合K∈[32,128]使用，小于32或大于128有进一步的优化方法
+// One warp per row. Each lane processes columns warpSize apart.
 __global__ void sgemv_k32(float* A, float* x, float* y, int M, int K) {
     int laneId = threadIdx.x % warpSize;
-    int row = blockIdx.x;  // 0~M-1
+    int row = blockIdx.x;
     if (row >= M) return;
 
     float res = 0.0f;
-    int kIteration = CEIL(K, warpSize);  // 每个线程需要负责计算的数据个数
+    int kIteration = CEIL(K, warpSize);
 
     #pragma unroll
     for(int i = 0; i < kIteration; i++){
@@ -59,12 +58,10 @@ int main() {
     double GFLOPS[2] = {0, 0};
     double GFLOPs = 2.0 * M * 1 * K;
 
-    // 生成A的数据
     for( int i = 0; i < M * K; i++ ) {
         h_A[i] = (float)i/K;
     }
 
-    // 生成x的数据
     for( int i = 0; i < K; i++ ) {
         h_x[i] = 1;
     }
@@ -101,7 +98,7 @@ int main() {
         duration[0],
         GFLOPs);
 
-    // cublas
+    // cuBLAS reads column-major matrices, so use CUBLAS_OP_T with the row-major buffer.
     cublasHandle_t blas_handle;  
     cublasCreate(&blas_handle);
     float alpha = 1.0;
@@ -131,7 +128,7 @@ int main() {
 
     cublasDestroy(blas_handle);
     
-    double eps = 1.e-6;  // machine zero
+    double eps = 1.e-6;
     bool correct = true;
     for (int i = 0; i < M; i++) {
         double abs_err = fabs(h_y[i] - h_y1[i]);
@@ -148,7 +145,6 @@ int main() {
 
     printf("%s\n", correct ? "Result= PASS" : "Result= FAIL");
     
-    // Free Memory
     cudaFree(d_A);
     cudaFree(d_x);
     cudaFree(d_y);

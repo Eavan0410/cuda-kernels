@@ -1,6 +1,50 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "utils.cuh"
+#include <cuda_runtime.h>
+#include <random>
+
+#define CEIL(a, b) (((a) + (b) - 1) / (b))
+#define FLOAT4(value) (*(float4*)(&(value)))
+
+static void _cudaCheck(cudaError_t error, const char *file, int line) {
+    if (error != cudaSuccess) {
+        printf("[CUDA ERROR] at file %s(line %d):\n%s\n", file, line, cudaGetErrorString(error));
+        exit(EXIT_FAILURE);
+    }
+}
+
+#define cudaCheck(err) _cudaCheck(err, __FILE__, __LINE__)
+
+template <typename Function>
+static float time_record(int repeats, Function run) {
+    float total_time = 0.0f;
+    for (int repeat = 0; repeat <= repeats; ++repeat) {
+        cudaEvent_t start, stop;
+        cudaCheck(cudaEventCreate(&start));
+        cudaCheck(cudaEventCreate(&stop));
+        cudaCheck(cudaEventRecord(start));
+        run();
+        cudaCheck(cudaEventRecord(stop));
+        cudaCheck(cudaEventSynchronize(stop));
+
+        float elapsed_time;
+        cudaCheck(cudaEventElapsedTime(&elapsed_time, start, stop));
+        if (repeat > 0) total_time += elapsed_time;
+        cudaCheck(cudaEventDestroy(start));
+        cudaCheck(cudaEventDestroy(stop));
+    }
+    return total_time;
+}
+
+static void randomize_matrix(float *mat, int N) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+
+    std::uniform_int_distribution<> dis(0, 2000);
+    for (int i = 0; i < N; i++) {
+        mat[i] = (dis(gen)-1000)/1000.0;
+    }
+}
 
 void host_reduce(float* x, const int N, float* sum) {
     *sum = 0.0;
@@ -9,10 +53,10 @@ void host_reduce(float* x, const int N, float* sum) {
     }
 }
 
-// reduce_v0：使用全局内存
+// v0: reduce in place. The input length must be a multiple of the block size.
 __global__ void device_reduce_v0(float* d_x, float* d_y) {
     const int tid = threadIdx.x;
-    float *x = &d_x[blockIdx.x * blockDim.x];  // 当前block所处理元素块的首地址
+    float *x = &d_x[blockIdx.x * blockDim.x];
 
     for (int offset = blockDim.x >> 1; offset > 0; offset >>= 1) {
         if (tid < offset) {
@@ -33,21 +77,21 @@ void call_reduce_v0(float* d_x, float* d_y, float* h_y, const int N, float* sum)
     device_reduce_v0<<<grid_size, block_size>>>(d_x, d_y);
     cudaMemcpy(h_y, d_y, sizeof(float) * GRID_SIZE, cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
-    // 在主机端需要再归约一遍
+    // The CPU combines the per-block sums.
     *sum = 0.0;
     for (int i = 0; i < GRID_SIZE; i++) {
         *sum += h_y[i];
     }
 }
 
-// reduce_v1：使用（静态）共享内存
+// v1: use a static shared tile and pad the last block with zeros.
 template <const int BLOCK_SIZE>
 __global__ void device_reduce_v1(float* d_x, float* d_y, const int N) {
     const int tid = threadIdx.x;
     const int bid = blockIdx.x;
     const int n = bid * blockDim.x + tid;
     __shared__ float s_y[BLOCK_SIZE];
-    s_y[tid] = (n < N) ? d_x[n] : 0.0;  // 搬运global mem 到 shared mem
+    s_y[tid] = (n < N) ? d_x[n] : 0.0;
     __syncthreads();
 
     for (int offset = blockDim.x >> 1; offset > 0; offset >>= 1) {
@@ -69,20 +113,19 @@ void call_reduce_v1(float* d_x, float* d_y, float* h_y, const int N, float* sum)
     device_reduce_v1<BLOCK_SIZE><<<grid_size, block_size>>>(d_x, d_y, N);
     cudaMemcpy(h_y, d_y, sizeof(float) * GRID_SIZE, cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
-    // 在主机端需要再归约一遍
     *sum = 0.0;
     for (int i = 0; i < GRID_SIZE; i++) {
         *sum += h_y[i];
     }
 }
 
-// reduce_v2：使用（动态）共享内存
+// v2: set the shared tile size at launch.
 __global__ void device_reduce_v2(float* d_x, float* d_y, const int N) {
     const int tid = threadIdx.x;
     const int bid = blockIdx.x;
     const int n = bid * blockDim.x + tid;
-    extern __shared__ float s_y[];  // 动态共享内存
-    s_y[tid] = (n < N) ? d_x[n] : 0.0;  // 搬运global mem 到 shared mem
+    extern __shared__ float s_y[];
+    s_y[tid] = (n < N) ? d_x[n] : 0.0;
     __syncthreads();
 
     for (int offset = blockDim.x >> 1; offset > 0; offset >>= 1) {
@@ -101,23 +144,22 @@ void call_reduce_v2(float* d_x, float* d_y, float* h_y, const int N, float* sum)
     const int GRID_SIZE = CEIL(N, BLOCK_SIZE);
     dim3 block_size(BLOCK_SIZE);
     dim3 grid_size(GRID_SIZE);
-    device_reduce_v2<<<grid_size, block_size, sizeof(float) * BLOCK_SIZE>>>(d_x, d_y, N);  // 使用（动态）共享内存
+    device_reduce_v2<<<grid_size, block_size, sizeof(float) * BLOCK_SIZE>>>(d_x, d_y, N);
     cudaMemcpy(h_y, d_y, sizeof(float) * GRID_SIZE, cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
-    // 在主机端需要再归约一遍
     *sum = 0.0;
     for (int i = 0; i < GRID_SIZE; i++) {
         *sum += h_y[i];
     }
 }
 
-// reduce_v3：改进，引入原子函数，不需要再到CPU进行归约了
+// v3: accumulate each block's result directly into one output.
 __global__ void device_reduce_v3(float* d_x, float* d_y, const int N) {
     const int tid = threadIdx.x;
     const int bid = blockIdx.x;
     const int n = bid * blockDim.x + tid;
-    extern __shared__ float s_y[];  // 动态共享内存
-    s_y[tid] = (n < N) ? d_x[n] : 0.0;  // 搬运global mem 到 shared mem
+    extern __shared__ float s_y[];
+    s_y[tid] = (n < N) ? d_x[n] : 0.0;
     __syncthreads();
 
     for (int offset = blockDim.x >> 1; offset > 0; offset >>= 1) {
@@ -127,8 +169,7 @@ __global__ void device_reduce_v3(float* d_x, float* d_y, const int N) {
         __syncthreads();
     }
     if (tid == 0) {
-        atomicAdd(d_y, s_y[0]);  // 原子函数，将取出*d_y，与s_y[0]求和后，再根据地址d_y写回去
-        // *d_y += s_y[0];  // 错误，因为d_y如果被多个线程同时读取，再写入时结果就会发生错误
+        atomicAdd(d_y, s_y[0]);
     }
 }
 
@@ -137,37 +178,37 @@ void call_reduce_v3(float* d_x, float* d_y, float* h_y, const int N) {
     const int GRID_SIZE = CEIL(N, BLOCK_SIZE);
     dim3 block_size(BLOCK_SIZE);
     dim3 grid_size(GRID_SIZE);
-    *h_y = 0.0;  // host端d_y清零
-    cudaMemcpy(d_y, h_y, sizeof(float), cudaMemcpyHostToDevice);  // 拷贝给d_y
-    device_reduce_v3<<<grid_size, block_size, sizeof(float) * BLOCK_SIZE>>>(d_x, d_y, N);  // 使用（动态）共享内存
-    cudaMemcpy(h_y, d_y, sizeof(float), cudaMemcpyDeviceToHost);  // 拷贝回h_y
+    *h_y = 0.0;
+    cudaMemcpy(d_y, h_y, sizeof(float), cudaMemcpyHostToDevice);
+    device_reduce_v3<<<grid_size, block_size, sizeof(float) * BLOCK_SIZE>>>(d_x, d_y, N);
+    cudaMemcpy(h_y, d_y, sizeof(float), cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
 }
 
-// reduce_v4：使用 warp shuffle
+// v4: reduce within each warp, then let warp 0 combine the results.
 __global__ void device_reduce_v4(float* d_x, float* d_y, const int N) {
-    __shared__ float s_y[32];  // 仅需要32个，因为一个block最多1024个线程，最多1024/32=32个warp
+    __shared__ float s_y[32];
 
     int idx = blockDim.x * blockIdx.x + threadIdx.x;
-    int warpId = threadIdx.x / warpSize;  // 当前线程属于哪个warp
-    int laneId = threadIdx.x % warpSize;  // 当前线程是warp中的第几个线程
+    int warpId = threadIdx.x / warpSize;
+    int laneId = threadIdx.x % warpSize;
 
-    float val = (idx < N) ? d_x[idx] : 0.0f;  // 搬运d_x[idx]到当前线程的寄存器中
+    float val = (idx < N) ? d_x[idx] : 0.0f;
     #pragma unroll
     for (int offset = warpSize >> 1; offset > 0; offset >>= 1) {
-        val += __shfl_down_sync(0xFFFFFFFF, val, offset);   // 在一个warp里折半归约
+        val += __shfl_down_sync(0xFFFFFFFF, val, offset);
     }
 
-    if (laneId == 0) s_y[warpId] = val;  // 每个warp里的第一个线程，负责将数据存储到shared mem中
+    if (laneId == 0) s_y[warpId] = val;
     __syncthreads();
 
-    if (warpId == 0) {  // 使用每个block中的第一个warp对s_y进行最后的归约
-        int warpNum = blockDim.x / warpSize;  // 每个block中的warp数量
+    if (warpId == 0) {
+        int warpNum = blockDim.x / warpSize;
         val = (laneId < warpNum) ? s_y[laneId] : 0.0f;
         for (int offset = warpSize >> 1; offset > 0; offset >>= 1) {
             val += __shfl_down_sync(0xFFFFFFFF, val, offset);
         }
-        if (laneId == 0) atomicAdd(d_y, val);  // 使用此warp中的第一个线程，将结果累加到输出
+        if (laneId == 0) atomicAdd(d_y, val);
     }
 }
 
@@ -176,19 +217,19 @@ void call_reduce_v4(float* d_x, float* d_y, float* h_y, const int N) {
     const int GRID_SIZE = CEIL(N, BLOCK_SIZE);
     dim3 block_size(BLOCK_SIZE);
     dim3 grid_size(GRID_SIZE);
-    *h_y = 0.0;  // host端d_y清零
-    cudaMemcpy(d_y, h_y, sizeof(float), cudaMemcpyHostToDevice);  // 拷贝给d_y
-    device_reduce_v4<<<grid_size, block_size>>>(d_x, d_y, N);  // 使用（动态）共享内存
-    cudaMemcpy(h_y, d_y, sizeof(float), cudaMemcpyDeviceToHost);  // 拷贝回h_y
+    *h_y = 0.0;
+    cudaMemcpy(d_y, h_y, sizeof(float), cudaMemcpyHostToDevice);
+    device_reduce_v4<<<grid_size, block_size>>>(d_x, d_y, N);
+    cudaMemcpy(h_y, d_y, sizeof(float), cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
 }
 
 
 __global__ void device_reduce_v5(float* d_x, float* d_y, const int N) {
 	__shared__ float s_y[32];
-	int idx = (blockDim.x * blockIdx.x + threadIdx.x) * 4;  // 这里要乘以4
-	int warpId = threadIdx.x / warpSize;   // 当前线程位于第几个warp
-	int laneId = threadIdx.x % warpSize;   // 当前线程是warp中的第几个线程
+	int idx = (blockDim.x * blockIdx.x + threadIdx.x) * 4;  // Each thread reads four values. This version assumes N is divisible by four.
+	int warpId = threadIdx.x / warpSize;
+	int laneId = threadIdx.x % warpSize;
 	float val = 0.0f;
 	if (idx < N) {
 		float4 tmp_x = FLOAT4(d_x[idx]);
@@ -217,13 +258,13 @@ __global__ void device_reduce_v5(float* d_x, float* d_y, const int N) {
 
 template <const int BLOCK_SIZE>
 void call_reduce_v5(float* d_x, float* d_y, float* h_y, const int N) {
-    const int GRID_SIZE = CEIL(CEIL(N, BLOCK_SIZE), 4);  // 这里要除以4
+    const int GRID_SIZE = CEIL(CEIL(N, BLOCK_SIZE), 4);
     dim3 block_size(BLOCK_SIZE);
     dim3 grid_size(GRID_SIZE);
-    *h_y = 0.0;  // host端d_y清零
-    cudaMemcpy(d_y, h_y, sizeof(float), cudaMemcpyHostToDevice);  // 拷贝给d_y
-    device_reduce_v5<<<grid_size, block_size>>>(d_x, d_y, N);  // 使用（动态）共享内存
-    cudaMemcpy(h_y, d_y, sizeof(float), cudaMemcpyDeviceToHost);  // 拷贝回h_y
+    *h_y = 0.0;
+    cudaMemcpy(d_y, h_y, sizeof(float), cudaMemcpyHostToDevice);
+    device_reduce_v5<<<grid_size, block_size>>>(d_x, d_y, N);
+    cudaMemcpy(h_y, d_y, sizeof(float), cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
 }
 
@@ -232,55 +273,45 @@ int main() {
     constexpr size_t BLOCK_SIZE = 128;
     const int repeat_times = 10;
 
-    // 1. host
     float *h_nums = (float *)malloc(sizeof(float) * N);
     float *sum = (float *)malloc(sizeof(float));
     randomize_matrix(h_nums, N);
-    
-    float total_time_h = TIME_RECORD(repeat_times, ([&]{host_reduce(h_nums, N, sum);}));
-    // printf("init_matrix:\n");
-    // print_matrix(h_nums, 1, N);
+
+    float total_time_h = time_record(repeat_times, [&] { host_reduce(h_nums, N, sum); });
     printf("[reduce_host]: sum = %f, total_time_h = %f ms\n", *sum, total_time_h / repeat_times);
 
-    // 2. device
     float *d_nums, *d_rd_nums;
     cudaMalloc((void **) &d_nums, sizeof(float) * N);
     cudaMalloc((void **) &d_rd_nums, sizeof(float) * CEIL(N, BLOCK_SIZE));
     float *h_rd_nums = (float *)malloc(sizeof(float) * CEIL(N, BLOCK_SIZE));
-    
-    // 2.1 call reduce_v0, 全局内存，因为reduce会把归约结果累加到d_nums（global memory）上，所以重复执行reduce_v0，得到的sum会越来越大
+
+    // v0 mutates its input, so timed repeats reuse modified data.
     cudaMemcpy(d_nums, h_nums, sizeof(float) * N, cudaMemcpyHostToDevice);
-    float total_time_0 = TIME_RECORD(repeat_times, ([&]{call_reduce_v0<BLOCK_SIZE>(d_nums, d_rd_nums, h_rd_nums, N, sum);}));
+    float total_time_0 = time_record(repeat_times, [&] { call_reduce_v0<BLOCK_SIZE>(d_nums, d_rd_nums, h_rd_nums, N, sum); });
     printf("[reduce_v0]: sum = %f, total_time_0 = %f ms\n", *sum, total_time_0 / repeat_times);
 
-    // 2.2 call reduce_v1，使用静态共享内存，重复执行，sum不受影响
     cudaMemcpy(d_nums, h_nums, sizeof(float) * N, cudaMemcpyHostToDevice);
-    float total_time_1 = TIME_RECORD(repeat_times, ([&]{call_reduce_v1<BLOCK_SIZE>(d_nums, d_rd_nums, h_rd_nums, N, sum);}));
-    printf("[reduce_v1]: sum = %f, total_time_1 = %f ms\n", *sum, total_time_1 / repeat_times);    
+    float total_time_1 = time_record(repeat_times, [&] { call_reduce_v1<BLOCK_SIZE>(d_nums, d_rd_nums, h_rd_nums, N, sum); });
+    printf("[reduce_v1]: sum = %f, total_time_1 = %f ms\n", *sum, total_time_1 / repeat_times);
 
-    // 2.3 call reduce_v2，在v1基础上改成动态共享内存，性能维持不变
     cudaMemcpy(d_nums, h_nums, sizeof(float) * N, cudaMemcpyHostToDevice);
-    float total_time_2 = TIME_RECORD(repeat_times, ([&]{call_reduce_v2<BLOCK_SIZE>(d_nums, d_rd_nums, h_rd_nums, N, sum);}));
+    float total_time_2 = time_record(repeat_times, [&] { call_reduce_v2<BLOCK_SIZE>(d_nums, d_rd_nums, h_rd_nums, N, sum); });
     printf("[reduce_v2]: sum = %f, total_time_2 = %f ms\n", *sum, total_time_2 / repeat_times);
 
-    // 2.4 call reduce_v3，在v2基础上引入原子函数，不需要再到CPU进行归约了
     float *d_sum;
     cudaMalloc((void **) &d_sum, sizeof(float));
     cudaMemcpy(d_nums, h_nums, sizeof(float) * N, cudaMemcpyHostToDevice);
-    float total_time_3 = TIME_RECORD(repeat_times, ([&]{call_reduce_v3<BLOCK_SIZE>(d_nums, d_sum, sum, N);}));
-    printf("[reduce_v3]: sum = %f, total_time_3 = %f ms\n", *sum, total_time_3 / repeat_times);    
+    float total_time_3 = time_record(repeat_times, [&] { call_reduce_v3<BLOCK_SIZE>(d_nums, d_sum, sum, N); });
+    printf("[reduce_v3]: sum = %f, total_time_3 = %f ms\n", *sum, total_time_3 / repeat_times);
 
-    // 2.5 call reduce_v4，使用warp shuffle
     cudaMemcpy(d_nums, h_nums, sizeof(float) * N, cudaMemcpyHostToDevice);
-    float total_time_4 = TIME_RECORD(repeat_times, ([&]{call_reduce_v4<BLOCK_SIZE>(d_nums, d_sum, sum, N);}));
-    printf("[reduce_v4]: sum = %f, total_time_4 = %f ms\n", *sum, total_time_4 / repeat_times);    
+    float total_time_4 = time_record(repeat_times, [&] { call_reduce_v4<BLOCK_SIZE>(d_nums, d_sum, sum, N); });
+    printf("[reduce_v4]: sum = %f, total_time_4 = %f ms\n", *sum, total_time_4 / repeat_times);
 
-    // 2.6 call reduce_v5，使用warp shuffle + float4
     cudaMemcpy(d_nums, h_nums, sizeof(float) * N, cudaMemcpyHostToDevice);
-    float total_time_5 = TIME_RECORD(repeat_times, ([&]{call_reduce_v5<BLOCK_SIZE>(d_nums, d_sum, sum, N);}));
-    printf("[reduce_v5]: sum = %f, total_time_5 = %f ms\n", *sum, total_time_5 / repeat_times);    
+    float total_time_5 = time_record(repeat_times, [&] { call_reduce_v5<BLOCK_SIZE>(d_nums, d_sum, sum, N); });
+    printf("[reduce_v5]: sum = %f, total_time_5 = %f ms\n", *sum, total_time_5 / repeat_times);
 
-    // free memory
     free(h_nums);
     free(sum);
     free(h_rd_nums);

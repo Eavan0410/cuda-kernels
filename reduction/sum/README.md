@@ -14,17 +14,6 @@ device_reduce_v4：使用 warp shuffle 进行计算，在一个warp里进行归�
 
 device_reduce_v5：在 v4 基础上使用 float4 向量化读取。
 
-## 测试
-N=100000000，BLOCK_SIZE = 128 的测试结果：
-```
-[reduce_host]: sum = -1392.220947, total_time_h = 383.848877 ms
-[reduce_v0]: sum = 12188807.000000, total_time_0 = 31.068247 ms
-[reduce_v1]: sum = -1392.776123, total_time_1 = 19.648817 ms
-[reduce_v2]: sum = -1392.776123, total_time_2 = 19.483204 ms
-[reduce_v3]: sum = -1392.776123, total_time_3 = 15.859097 ms
-[reduce_v4]: sum = -1392.792847, total_time_4 = 11.208912 ms
-[reduce_v5]: sum = -1392.694214, total_time_5 = 4.105523 ms
-```
+## L4 性能测试
 
-## 参考：
-1. cuda编程基础与实践 (樊哲勇)
+在仓库根目录按说明用 `nvcc` 编译后，运行 `./build-l4/sum` 查看各版本的耗时。

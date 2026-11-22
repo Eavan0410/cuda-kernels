@@ -2,7 +2,53 @@
 #include <stdlib.h>
 #include <algorithm>
 #include <float.h>
-#include "utils.cuh"
+#include <cuda_runtime.h>
+#include <cmath>
+
+#define CEIL(a, b) (((a) + (b) - 1) / (b))
+
+static void _cudaCheck(cudaError_t error, const char *file, int line) {
+    if (error != cudaSuccess) {
+        printf("[CUDA ERROR] at file %s(line %d):\n%s\n", file, line, cudaGetErrorString(error));
+        exit(EXIT_FAILURE);
+    }
+}
+
+#define cudaCheck(err) _cudaCheck(err, __FILE__, __LINE__)
+
+template <typename Function>
+static float time_record(int repeats, Function run) {
+    float total_time = 0.0f;
+    for (int repeat = 0; repeat <= repeats; ++repeat) {
+        cudaEvent_t start, stop;
+        cudaCheck(cudaEventCreate(&start));
+        cudaCheck(cudaEventCreate(&stop));
+        cudaCheck(cudaEventRecord(start));
+        run();
+        cudaCheck(cudaEventRecord(stop));
+        cudaCheck(cudaEventSynchronize(stop));
+
+        float elapsed_time;
+        cudaCheck(cudaEventElapsedTime(&elapsed_time, start, stop));
+        if (repeat > 0) total_time += elapsed_time;
+        cudaCheck(cudaEventDestroy(start));
+        cudaCheck(cudaEventDestroy(stop));
+    }
+    return total_time;
+}
+
+static bool verify_matrix(float *mat1, float *mat2, size_t N) {
+    double diff = 0.0;
+    int i;
+    for (i = 0; mat1 + i && mat2 + i && i < N; i++) {
+        diff = fabs((double) mat1[i] - (double) mat2[i]);
+        if (diff > 1e-4) {
+            printf("Error: mat1[%d]=%5.6f, mat2[%d]=%5.6f, \n", i, mat1[i], i, mat2[i]);
+            return false;
+        }
+    }
+    return true;
+}
 
 const int N = 2048;
 constexpr size_t BLOCK_SIZE = 256;
@@ -13,11 +59,11 @@ __global__ void setToNegativeMax(float* d_value) {
 }
 
 __device__ static float atomicMax(float* address, float val) {
-	int* address_as_i = (int*)address;  // address转为int指针
-	int old = *address_as_i;  // address中的旧值，用int解码
+	int* address_as_i = (int*)address;
+	int old = *address_as_i;
 	int assumed;
 	do {
-		assumed = old;  // assumed存储旧值
+		assumed = old;
 		old = atomicCAS(address_as_i, assumed, __float_as_int(fmaxf(val, __int_as_float(assumed))));
 	} while (assumed != old);
 	return __int_as_float(old);
@@ -29,7 +75,6 @@ __global__ void max_kernel(float* input, float* output, int N) {
     int warpId = threadIdx.x / warpSize;
     int laneId = threadIdx.x % warpSize;
 
-    // 求M(max)
     float val = (idx < N) ? input[idx] : (-FLT_MAX);
     for (int offset = warpSize >> 1; offset > 0; offset >>= 1) {
         val = fmaxf(val, __shfl_down_sync(0xFFFFFFFF, val, offset));
@@ -78,10 +123,10 @@ __global__ void softmax_kernel(float* input, float* output, float* sum, float* m
 }
 
 void softmax(float* input, float* output, int N, float* M, float* sum) {
-    *M = *(std::max_element(input, input + N));  // 计算输入数组的最大值
+    *M = *(std::max_element(input, input + N));
     *sum = 0;
     for (int i = 0; i < N; i++) {
-        output[i] = std::exp(input[i] - *M);  // 每个数先减去最大值，再求exp，避免溢出
+        output[i] = std::exp(input[i] - *M);
         *sum += output[i];
     }
     for (int i = 0; i < N; i++) {
@@ -94,14 +139,12 @@ void call_softmax_v1(float* output, float* input_device, float* output_device, f
     int block_size = BLOCK_SIZE;
     int grid_size  = CEIL(N, BLOCK_SIZE);
 
-    // 1. 初始化
-    cudaCheck(cudaMemset(total_device, 0, sizeof(float)));      // total需要设置为0
+    cudaCheck(cudaMemset(total_device, 0, sizeof(float)));  // Reset the accumulator before each run.
     cudaCheck(cudaMemset(total_max_device, 0, sizeof(float)));
-    
-    // 2. 计算和
+
     sum_kernel<<<grid_size, block_size>>>(input_device, total_device, total_max_device, N);
 
-    // 3. 计算softmax (没有减去最大值)
+    // The first version uses a zero shift, so large inputs can overflow.
     softmax_kernel<<<grid_size, block_size>>>(input_device, output_device, total_device, total_max_device, N);
 }
 
@@ -110,17 +153,14 @@ void call_softmax_v2(float* output, float* input_device, float* output_device, f
     int block_size = BLOCK_SIZE;
     int grid_size  = CEIL(N, BLOCK_SIZE);
 
-    // 1. 初始化
-    cudaCheck(cudaMemset(total_device, 0, sizeof(float)));  // total需要设置为0
-    setToNegativeMax<<<1,1>>>(total_max_device);            // total_max_device设置为最小FLOAT值
+    cudaCheck(cudaMemset(total_device, 0, sizeof(float)));
+    setToNegativeMax<<<1,1>>>(total_max_device);  // Start at -FLT_MAX so all-negative inputs work too.
 
-    // 2. 计算最大值
+    // Separate launches give a grid-wide ordering between max, sum, and normalization.
     max_kernel<<<grid_size, block_size>>>(input_device, total_max_device, N);
 
-    // 3. 计算和
     sum_kernel<<<grid_size, block_size>>>(input_device, total_device, total_max_device, N);
 
-    // 4. 计算softmax (减去最大值避免溢出)
     softmax_kernel<<<grid_size, block_size>>>(input_device, output_device, total_device, total_max_device, N);
 }
 
@@ -133,7 +173,7 @@ int main() {
     for (int i = 0; i < N; i++) {
         input[i] = i/(float)N;
     }
-    float total_time_h = TIME_RECORD(repeat_times, ([&]{softmax(input, output_ref, N, M, sum);}));
+    float total_time_h = time_record(repeat_times, [&] { softmax(input, output_ref, N, M, sum); });
     printf("[softmax_cpu]: total_time_h = %f ms\n", total_time_h / repeat_times);
 
     float* input_device  = nullptr;
@@ -148,15 +188,13 @@ int main() {
     cudaCheck(cudaMemcpy(input_device, input, N * sizeof(float), cudaMemcpyHostToDevice));
     float* output = (float*)malloc(sizeof(float) * N);
 
-    // softmax_v1
-    float total_time_1 = TIME_RECORD(repeat_times, ([&]{call_softmax_v1(output, input_device, output_device, total_device, total_max_device, N);}));
+    float total_time_1 = time_record(repeat_times, [&] { call_softmax_v1(output, input_device, output_device, total_device, total_max_device, N); });
     printf("[softmax_kernel1]: total_time_1 = %f ms\n", total_time_1 / repeat_times);
     cudaCheck(cudaMemcpy(output, output_device, N * sizeof(float), cudaMemcpyDeviceToHost));
-    cudaDeviceSynchronize(); 
+    cudaDeviceSynchronize();
     verify_matrix(output, output_ref, N);
 
-    // softmax_v2
-    float total_time_2 = TIME_RECORD(repeat_times, ([&]{call_softmax_v2(output, input_device, output_device, total_device, total_max_device, N);}));
+    float total_time_2 = time_record(repeat_times, [&] { call_softmax_v2(output, input_device, output_device, total_device, total_max_device, N); });
     printf("[softmax_kernel2]: total_time_2 = %f ms\n", total_time_2 / repeat_times);
     cudaCheck(cudaMemcpy(output, output_device, N * sizeof(float), cudaMemcpyDeviceToHost));
     cudaDeviceSynchronize();

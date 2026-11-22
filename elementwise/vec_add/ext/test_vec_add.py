@@ -36,12 +36,13 @@ def test_performance():
     n = 1 << 26
     a = torch.randn(n, device="cuda")
     b = torch.randn(n, device="cuda")
-    bytes_moved = 3*n* 4
+    bytes_moved = 3 * n * a.element_size()
+    l4_peak_gbps = 300.0
 
     for name, fn in [("my_ops", my_ops.vec_add), ("torch", lambda x, y: x + y)]:
         ms = benchmark(fn, a, b)
         gbps = bytes_moved/(ms*1e6)
-        print(f"{name:8s}: {ms*1000:8.1f} us, {gbps:6.1f} GB/s, {gbps/336*100:5.1f}% of peak")
+        print(f"{name:8s}: {ms*1000:8.1f} us, {gbps:6.1f} GB/s, {gbps / l4_peak_gbps * 100:5.1f}% of L4 peak")
 
 if __name__ == "__main__":
     test_correctness()

@@ -15,8 +15,9 @@
 
 __global__ void vec_add_kernel(const float *a, const float *b, float *c, int n)
 {
-   int i = blockIdx.x * blockDim.x + threadIdx.x;
-   if (i < n)
+   const int first = blockIdx.x * blockDim.x + threadIdx.x;
+   const int stride = blockDim.x * gridDim.x;
+   for (int i = first; i < n; i += stride)
    {
       c[i] = a[i] + b[i];
    }
@@ -42,12 +43,15 @@ int main()
    CUDA_CHECK(cudaMemcpy(d_a, h_a, n * sizeof(float), cudaMemcpyHostToDevice));
    CUDA_CHECK(cudaMemcpy(d_b, h_b, n * sizeof(float), cudaMemcpyHostToDevice));
 
-   // int threads=256;
-   // int blocks =(n+threads-1)/threads;
-   // vec_add_kernel<<<blocks,threads>>>(d_a,d_b,d_c,n);
+   int device;
+   cudaDeviceProp properties;
+   CUDA_CHECK(cudaGetDevice(&device));
+   CUDA_CHECK(cudaGetDeviceProperties(&properties, device));
 
-   int threads = 256;
-   int blocks = (n + threads - 1) / threads;
+   constexpr int threads = 256;
+   const int full_grid = (n + threads - 1) / threads;
+   const int grid_limit = 8 * properties.multiProcessorCount;
+   const int blocks = full_grid < grid_limit ? full_grid : grid_limit;
 
    for (int w = 0; w < 5; w++)
    {
@@ -75,9 +79,10 @@ int main()
 
    double bytes = 3 * n * sizeof(float);
    double gbps = bytes / (avg_ms * 1e6);
-   double util = gbps * 100 / 336;
+   constexpr double l4_peak_gbps = 300.0;
+   double util = gbps * 100 / l4_peak_gbps;
 
-   printf("avg time: %.2f us, bandwidth: %.1f GB/s, utilization: %.1f%%\n",
+   printf("avg time: %.2f us, bandwidth: %.1f GB/s, %.1f%% of L4 peak\n",
           avg_ms * 1000, gbps, util);
 
    CUDA_CHECK(cudaEventDestroy(start));
@@ -92,12 +97,12 @@ int main()
    {
       if (h_c[t] != 3 * (t % 1024))
       {
-         printf("mismatch at %d,got %f,expected %d\n", t, h_c[t], 3 * t);
+         printf("mismatch at %d,got %f,expected %d\n", t, h_c[t], 3 * (t % 1024));
          signal = false;
          break;
       }
    }
-   printf("%s\n", signal ? "PASS" : "Fail");
+   printf("%s\n", signal ? "PASS" : "FAIL");
 
    CUDA_CHECK(cudaFree(d_a));
    CUDA_CHECK(cudaFree(d_b));
@@ -105,5 +110,5 @@ int main()
    free(h_a);
    free(h_b);
    free(h_c);
-   return 0;
+   return signal ? EXIT_SUCCESS : EXIT_FAILURE;
 }

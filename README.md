@@ -1,45 +1,85 @@
 # CUDA Kernels
 
-手写 CUDA 算子与性能优化实践。
+English · [简体中文](README.zh-CN.md)
 
-## 进度
+A collection of standalone CUDA kernels and benchmarks for learning GPU performance optimization. The examples cover coalesced memory access, warp-level reductions, tiled matrix multiplication, and fused attention with online softmax.
 
-| 算子 | 进度 |
-| --- | --- |
-| Vector Add | 已完成基础实现、Python 绑定、正确性测试与计时；4090 性能评测待完成 |
-| Reduce Sum | v1 单 block shared memory 归约已通过 256 个全 1 输入测试；边界处理与多 block 归约待完成 |
-| Softmax | 待实现 |
-| RMSNorm / LayerNorm | 待实现 |
-| Add + RMSNorm 融合 | 待实现 |
-| GEMM | 待实现 |
+## Quick start
 
-## 仓库结构
+The build commands target an NVIDIA L4 (`sm_89`) and use CUDA Toolkit 12.8 on Linux. The standalone examples compile directly with `nvcc`. SGEMM and SGEMV link against cuBLAS.
 
-```text
-cuda-kernels/
-├── 00_vec_add/
-│   ├── vec_add.cu
-│   ├── ncu_vec_add_3060.txt
-│   └── ext/
-│       ├── kernel.cu
-│       ├── kernel.h
-│       ├── bindings.cpp
-│       ├── setup.py
-│       └── test_vec_add.py
-├── 01_reduce/
-│   └── reduce.cu
-└── README.md
+From the repository root, build and run Vector Add and tiled attention.
+
+```bash
+mkdir -p build-l4
+
+nvcc -O3 -arch=sm_89 elementwise/vec_add/vec_add.cu -o build-l4/vec_add
+./build-l4/vec_add
+
+nvcc -O3 -arch=sm_89 fused_kernel/flashattention/flashattention.cu -o build-l4/flashattention
+./build-l4/flashattention
 ```
 
-## 环境
+Vector Add checks the output and reports mean kernel time and effective bandwidth. The attention example uses FP64 to compare the tiled result against a CPU reference and reports mean kernel time and maximum absolute error. It computes non-causal scaled dot-product attention without storing the full score matrix.
 
-| 用途 | 机器 | 说明 |
-| --- | --- | --- |
-| 开发与正确性验证 | RTX 3060 Laptop GPU（sm_86，WSL），`ssh 3060` | CUDA 12.8、PyTorch、pybind11、Nsight Compute |
-| 性能评测（优先） | GCP L4 24 GB（sm_89），`ssh l4` | 课程额度；nvcc 12.8，`ncu` 需 `sudo $(which ncu) ...` |
-| 性能评测 / 大显存 | 优云 RTX 4090 48 GB（sm_89），`ssh 4090` | 驱动 580，nvcc 12.8；与 L4 同为 Ada 架构 |
+## Kernels
 
-- 编译扩展时同时覆盖两种架构：`TORCH_CUDA_ARCH_LIST="8.6;8.9" python setup.py build_ext --inplace`
-- 在 L4 / 4090 上用 conda 环境 `hw`（torch 2.9.0+cu128，与系统 nvcc 12.8 匹配）
-- 性能分析：CUDA Event、Nsight Compute、Nsight Systems
-- 同一个算子的性能数字在同一台机器上测，记录时注明 GPU 型号
+| Kernel | Implementation |
+| --- | --- |
+| [Vector Add](elementwise/vec_add/vec_add.cu) | Coalesced grid-stride loop |
+| [Max](reduction/max/max.cu) | Warp shuffle and block reduction |
+| [Sum](reduction/sum/sum.cu) | Shared-memory, warp-shuffle, and vectorized reduction variants |
+| [Vector Softmax](reduction/softmax/softmax.cu) | Separate reduction and normalization passes |
+| [Matrix Softmax](reduction/softmax_matrix/softmax_matrix.cu) | Warp-level row and column reductions |
+| [Transpose](transpose/transpose.cu) | Coalesced access, shared-memory padding, and swizzling |
+| [SGEMV](matmul/gemv/sgemv_k32.cu) | Warp-level reduction with a cuBLAS baseline |
+| [SGEMM](matmul/sgemm/README.md) | Seven FP32 variants, from a naive kernel to vectorized loads and double buffering, with a cuBLAS baseline |
+| [FlashAttention-style example](fused_kernel/flashattention/flashattention.cu) | One block per query, tiled scores, and online softmax |
+
+The [multi-block reduction exercise](reduction/reduce/reduce.cu) is a work in progress with implementation placeholders.
+
+## Build the other examples
+
+Run these commands from the repository root after creating `build-l4/`.
+
+```bash
+nvcc -O3 -arch=sm_89 reduction/max/max.cu -o build-l4/max
+nvcc -O3 -arch=sm_89 reduction/sum/sum.cu -o build-l4/sum
+nvcc -O3 -arch=sm_89 reduction/softmax/softmax.cu -o build-l4/softmax
+nvcc -O3 -arch=sm_89 reduction/softmax_matrix/softmax_matrix.cu -o build-l4/softmax_matrix
+nvcc -O3 -arch=sm_89 transpose/transpose.cu -o build-l4/transpose
+nvcc -O3 -arch=sm_89 matmul/gemv/sgemv_k32.cu -lcublas -o build-l4/sgemv_k32
+nvcc -O3 -arch=sm_89 matmul/sgemm/sgemm.cu -lcublas -o build-l4/sgemm
+
+./build-l4/sgemm 0   # cuBLAS baseline
+./build-l4/sgemm 7   # Double-buffered kernel
+```
+
+Run `bash matmul/sgemm/tools/test.sh` to benchmark cuBLAS and all seven SGEMM variants. The script writes per-variant logs to `matmul/sgemm/build-l4/benchmarks/`.
+
+## PyTorch extension
+
+Vector Add has an optional PyTorch extension. Use an environment with PyTorch 2.9.0 built for CUDA 12.8 and a matching CUDA Toolkit.
+
+```bash
+cd elementwise/vec_add/ext
+python setup.py build_ext --inplace
+python test_vec_add.py
+```
+
+## Profiling
+
+The repository does not yet include measured L4 benchmark results. To collect a Vector Add profile after the five warm-up launches, run Nsight Compute from the repository root.
+
+```bash
+ncu --kernel-name vec_add_kernel --launch-skip 5 --launch-count 1 ./build-l4/vec_add
+```
+
+The reported percentage of peak uses the L4's [300 GB/s theoretical memory bandwidth][l4-specs].
+
+## Acknowledgments
+
+- The SGEMM example was adapted from [NVIDIA_SGEMM_PRACTICE](https://github.com/wangzyon/NVIDIA_SGEMM_PRACTICE). Another design reference is [Optimizing SGEMM on NVIDIA Turing GPUs](https://github.com/yzhaiustc/Optimizing-SGEMM-on-NVIDIA-Turing-GPUs).
+- The SGEMV example references [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu).
+
+[l4-specs]: https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf

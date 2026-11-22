@@ -36,8 +36,6 @@ Vector Add 会校验输出，并报告平均 kernel 耗时和有效带宽。Atte
 | [SGEMM](matmul/sgemm/README.md) | 7 个 FP32 版本，涵盖朴素实现、向量化访存和双缓冲，含 cuBLAS 基线 |
 | [FlashAttention 风格示例](fused_kernel/flashattention/flashattention.cu) | 每个 query 分配一个 block，分块计算分数并执行 online softmax |
 
-[多 block 归约练习](reduction/reduce/reduce.cu) 中仍有待完成的填空。
-
 ## 编译其他示例
 
 在仓库根目录创建 `build-l4/` 后，运行所需的编译命令。

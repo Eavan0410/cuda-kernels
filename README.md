@@ -36,8 +36,6 @@ Vector Add checks the output and reports mean kernel time and effective bandwidt
 | [SGEMM](matmul/sgemm/README.md) | Seven FP32 variants, from a naive kernel to vectorized loads and double buffering, with a cuBLAS baseline |
 | [FlashAttention-style example](fused_kernel/flashattention/flashattention.cu) | One block per query, tiled scores, and online softmax |
 
-The [multi-block reduction exercise](reduction/reduce/reduce.cu) is a work in progress with implementation placeholders.
-
 ## Build the other examples
 
 Run these commands from the repository root after creating `build-l4/`.

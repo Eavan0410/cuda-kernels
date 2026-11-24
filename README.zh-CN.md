@@ -81,3 +81,39 @@ Vector Add 以 L4 的 [300 GB/s 理论显存带宽][l4-specs] 为基准，报告
 - SGEMV 示例参考了 [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu)。
 
 [l4-specs]: https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf
+
+
+## PyTorch 扩展（`ext/`）：边角料已备好，kernel 自己写
+
+按项目文档的开发模式，每个算子的 `ext/` 里有五个文件。除了 `kernel.cu` 里的 kernel 函数体，其余都是现成的：
+
+| 文件 | 作用 |
+| --- | --- |
+| `kernel.cu` | **kernel（TODO，自己写）** + host 端发射配置（默认 v0，优化时一起改）；顶部注释写明了语义和建议迭代路线 |
+| `kernel.h` | launch 函数声明 |
+| `bindings.cpp` | 输入检查（`TORCH_CHECK`）+ pybind11 绑定 |
+| `setup.py` | 编译成 Python 模块（sm_86 + sm_89，带 `-lineinfo` 方便 ncu） |
+| `test_*.py` | float64 参考实现 + 精度测试（含尾部、数值稳定性、非法输入）+ 性能对比 |
+
+| 算子 | 目录 | Python 调用 |
+| --- | --- | --- |
+| Reduce Sum / Max | `reduction/reduce/ext` | `reduce_ext.reduce_sum(x)` / `reduce_max(x)` |
+| Softmax | `reduction/softmax/ext` | `softmax_ext.softmax(x)` |
+| LayerNorm | `fused_kernel/LayerNorm/ext` | `layernorm_ext.layer_norm(x, w, b, eps)` |
+| RMSNorm | `fused_kernel/RMSNorm/ext` | `rmsnorm_ext.rms_norm(x, w, eps)` |
+| Add + RMSNorm 融合 | `fused_kernel/fused_norm_residual/ext` | `fused_norm_residual_ext.fused_add_rmsnorm(x, res, w, eps)` |
+| SGEMM | `matmul/sgemm/ext` | `sgemm_ext.matmul(A, B)` |
+| FlashAttention 前向 | `fused_kernel/flashattention/ext` | `flashattention_ext.flash_attn_fwd(q, k, v, causal)` |
+| PagedAttention（decode，P2 前置） | `fused_kernel/pageattention/ext` | `pageattention_ext.paged_attention(q, kc, vc, block_tables, seq_lens)` |
+
+```bash
+cd reduction/reduce/ext
+python setup.py build_ext --inplace
+python test_reduce.py          # 精度全过才会跑性能
+python test_reduce.py --quick  # 只跑精度
+```
+
+- kernel 还是空的时候测试会 FAIL，这是预期的：先编译跑通，再写 kernel，写一点测一点
+- 失败时会打印第一个出错的位置和 out / ref 的值，方便加 printf 对比 debug
+- 公共工具在 `common/bench_utils.py`：自动识别 3060 / L4 / 4090 的峰值，打印带宽 / 算力利用率；也可用 `PEAK_BW_GBPS`、`PEAK_FP32_TFLOPS` 覆盖
+- `reference/ai_ext_kernels/` 是 AI 生成的完整 kernel，只在卡住时对照，不计入自己的实现

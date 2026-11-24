@@ -81,3 +81,19 @@ The reported percentage of peak uses the L4's [300 GB/s theoretical memory bandw
 - The SGEMV example references [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu).
 
 [l4-specs]: https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf
+
+
+## PyTorch extensions (`ext/`)
+
+Each operator's `ext/` folder follows the same layout: `kernel.cu` (kernel body left as TODO, launch config defaults to a v0 setup), `kernel.h`, `bindings.cpp` (input checks + pybind11), `setup.py` (sm_86 + sm_89, `-lineinfo`) and `test_*.py` (float64 reference, correctness cases incl. tails / numerical stability / invalid inputs, then a benchmark against PyTorch). Shared helpers live in `common/bench_utils.py`.
+
+Operators: reduce sum/max, softmax, LayerNorm, RMSNorm, fused add + RMSNorm, SGEMM, FlashAttention forward, decode PagedAttention (fp32, simplified cache layout).
+
+```bash
+cd reduction/reduce/ext
+python setup.py build_ext --inplace
+python test_reduce.py          # correctness first, benchmark only if all cases pass
+python test_reduce.py --quick  # correctness only
+```
+
+`reference/ai_ext_kernels/` holds AI-generated kernels kept for comparison only.

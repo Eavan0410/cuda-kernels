@@ -1,0 +1,51 @@
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== 各版本精度 ===
+  --- v0 ---
+  [PASS] v0 n=1                                       max_abs_err=0.00e+00
+  [PASS] v0 n=2                                       max_abs_err=2.98e-08
+  [PASS] v0 n=3                                       max_abs_err=2.98e-08
+  [PASS] v0 n=4                                       max_abs_err=1.19e-07
+  [PASS] v0 n=5                                       max_abs_err=5.96e-08
+  [PASS] v0 n=31                                      max_abs_err=1.19e-07
+  [PASS] v0 n=32                                      max_abs_err=1.19e-07
+  [PASS] v0 n=33                                      max_abs_err=1.19e-07
+  [PASS] v0 n=255                                     max_abs_err=2.38e-07
+  [PASS] v0 n=256                                     max_abs_err=1.19e-07
+  [PASS] v0 n=257                                     max_abs_err=1.19e-07
+  [PASS] v0 n=1000                                    max_abs_err=1.19e-07
+  [PASS] v0 n=4097                                    max_abs_err=2.38e-07
+  [PASS] v0 n=65537                                   max_abs_err=2.38e-07
+  [PASS] v0 n=1048576                                 max_abs_err=2.38e-07
+  [PASS] v0 n=1048579                                 max_abs_err=2.38e-07
+  --- v1 ---
+  [PASS] v1 n=1                                       max_abs_err=7.45e-09
+  [PASS] v1 n=2                                       max_abs_err=0.00e+00
+  [PASS] v1 n=3                                       max_abs_err=5.96e-08
+  [PASS] v1 n=4                                       max_abs_err=2.98e-08
+  [PASS] v1 n=5                                       max_abs_err=5.96e-08
+  [PASS] v1 n=31                                      max_abs_err=8.94e-08
+  [PASS] v1 n=32                                      max_abs_err=8.94e-08
+  [PASS] v1 n=33                                      max_abs_err=1.19e-07
+  [PASS] v1 n=255                                     max_abs_err=1.19e-07
+  [PASS] v1 n=256                                     max_abs_err=2.38e-07
+  [PASS] v1 n=257                                     max_abs_err=1.19e-07
+  [PASS] v1 n=1000                                    max_abs_err=2.38e-07
+  [PASS] v1 n=4097                                    max_abs_err=2.38e-07
+  [PASS] v1 n=65537                                   max_abs_err=2.38e-07
+  [PASS] v1 n=1048576                                 max_abs_err=2.38e-07
+  [PASS] v1 n=1048579                                 max_abs_err=2.38e-07
+
+=== 非法输入 ===
+  [PASS] CPU tensor                                   正确报错: inputs must be CUDA tensors
+  [PASS] shape mismatch                               正确报错: a and b must have the same shape
+  [PASS] float16                                      正确报错: inputs must be float32
+  [PASS] version 越界                                   正确报错: version must be in [0, 1]
+
+精度汇总: 36/36 通过
+
+=== 性能 ===
+n = 67108864，理论访存 805 MB（带宽 bound）
+  vec_add v0                       3229.6 us |    249.4 GB/s ( 83.1% of BW)
+  vec_add v1                       3401.8 us |    236.7 GB/s ( 78.9% of BW)
+  torch a + b                      3412.1 us |    236.0 GB/s ( 78.7% of BW)

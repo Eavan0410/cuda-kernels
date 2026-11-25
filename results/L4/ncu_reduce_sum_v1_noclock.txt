@@ -1,0 +1,42 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 8753 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
+==PROF== Profiling "reduce_sum_v1": 0%....50%....100% - 8 passes
+==PROF== Disconnected from process 8753
+[8753] python3.11@127.0.0.1
+  reduce_sum_v1(const float *, float *, int) (262144, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         6.24
+    SM Frequency                    Ghz         2.04
+    Elapsed Cycles                cycle      2002570
+    Memory Throughput                 %        97.79
+    DRAM Throughput                   %        97.79
+    Duration                         us       983.71
+    L1/TEX Cache Throughput           %        50.56
+    L2 Cache Throughput               %        19.93
+    SM Active Cycles              cycle   1984598.07
+    Compute (SM) Throughput           %        50.50
+    ----------------------- ----------- ------------
+
+    INF   This workload is utilizing greater than 80.0% of the available compute or memory performance of the device.   
+          To further improve performance, work will likely need to be shifted from the most utilized to another unit.   
+          Start by analyzing DRAM in the Memory Workload Analysis section.                                              
+
+    Section: Memory Workload Analysis
+    ---------------------------- ----------- ------------
+    Metric Name                  Metric Unit Metric Value
+    ---------------------------- ----------- ------------
+    Memory Throughput                Gbyte/s       293.09
+    Mem Busy                               %        28.17
+    Max Bandwidth                          %        97.79
+    L1/TEX Hit Rate                        %            0
+    L2 Compression Success Rate            %            0
+    L2 Compression Ratio                                0
+    L2 Compression Input Sectors      sector            0
+    L2 Hit Rate                            %         3.15
+    Mem Pipes Busy                         %        50.50
+    ---------------------------- ----------- ------------
+

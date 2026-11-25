@@ -1,0 +1,3 @@
+name, driver_version, clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA L4, 580.178.04, 2040 MHz, 6251 MHz
+torch 2.9.0+cu128 cuda 12.8

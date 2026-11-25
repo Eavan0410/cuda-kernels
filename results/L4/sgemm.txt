@@ -1,0 +1,85 @@
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== 各版本精度 ===
+  [SKIP] v[3] 还没实现
+  --- v0 ---
+  [PASS] v0 M=1 N=1 K=1                               max_abs_err=2.30e-09
+  [PASS] v0 M=16 N=16 K=16                            max_abs_err=1.63e-06
+  [PASS] v0 M=32 N=32 K=32                            max_abs_err=3.13e-06
+  [PASS] v0 M=32 N=64 K=128                           max_abs_err=1.65e-05
+  [PASS] v0 M=33 N=65 K=129                           max_abs_err=1.72e-05
+  [PASS] v0 M=127 N=255 K=63                          max_abs_err=1.04e-05
+  [PASS] v0 M=64 N=96 K=160                           max_abs_err=2.40e-05
+  [PASS] v0 M=128 N=256 K=512                         max_abs_err=7.74e-05
+  [PASS] v0 M=1 N=4096 K=1024                         max_abs_err=1.21e-04
+  [PASS] v0 M=16 N=4096 K=4096                        max_abs_err=7.03e-04
+  [PASS] v0 M=4096 N=4096 K=32                        max_abs_err=1.08e-05
+  [PASS] v0 M=1024 N=1024 K=1024                      max_abs_err=2.07e-04
+  --- v1 ---
+  [PASS] v1 M=16 N=16 K=16                            max_abs_err=1.08e-06
+  [PASS] v1 M=32 N=32 K=32                            max_abs_err=3.65e-06
+  [PASS] v1 M=32 N=64 K=128                           max_abs_err=1.56e-05
+  [PASS] v1 M=64 N=96 K=160                           max_abs_err=2.32e-05
+  [PASS] v1 M=128 N=256 K=512                         max_abs_err=7.22e-05
+  [PASS] v1 M=16 N=4096 K=4096                        max_abs_err=7.47e-04
+  [PASS] v1 M=4096 N=4096 K=32                        max_abs_err=9.44e-06
+  [PASS] v1 M=1024 N=1024 K=1024                      max_abs_err=2.38e-04
+  [SKIP] v1 不支持的形状: [(1, 1, 1), (33, 65, 129), (127, 255, 63), (1, 4096, 1024)]
+  --- v2 ---
+  [PASS] v2 M=32 N=32 K=32                            max_abs_err=3.16e-06
+  [PASS] v2 M=32 N=64 K=128                           max_abs_err=1.04e-05
+  [PASS] v2 M=64 N=96 K=160                           max_abs_err=1.94e-05
+  [PASS] v2 M=128 N=256 K=512                         max_abs_err=7.43e-05
+  [PASS] v2 M=4096 N=4096 K=32                        max_abs_err=8.87e-06
+  [PASS] v2 M=1024 N=1024 K=1024                      max_abs_err=2.05e-04
+  [SKIP] v2 不支持的形状: [(1, 1, 1), (16, 16, 16), (33, 65, 129), (127, 255, 63), (1, 4096, 1024), (16, 4096, 4096)]
+
+=== 非法输入 ===
+  [PASS] CPU tensor                                   正确报错: inputs must be CUDA tensors
+  [PASS] 内维不匹配                                        正确报错: inner dims must match: A[M,K] @ B[K,N]
+  [PASS] 转置后不连续                                       正确报错: inputs must be contiguous (row-major)
+  [PASS] version 越界                                   正确报错: version must be in [0, 3]
+
+精度汇总: 30/30 通过
+
+=== 性能 ===
+  [SKIP] v[3] 还没实现
+[M=1024, N=1024, K=1024]  AI = 170.7 FLOP/byte
+  sgemm v0                         1616.3 us |      7.8 GB/s (  2.6% of BW) |   1.329 TFLOPS (  4.4% of FP32)
+                               → cuBLAS 的 11.4%
+  sgemm v1                         1142.6 us |     11.0 GB/s (  3.7% of BW) |   1.880 TFLOPS (  6.2% of FP32)
+                               → cuBLAS 的 16.1%
+  sgemm v2                          580.6 us |     21.7 GB/s (  7.2% of BW) |   3.698 TFLOPS ( 12.2% of FP32)
+                               → cuBLAS 的 31.7%
+  cuBLAS (torch.matmul)             183.8 us |     68.4 GB/s ( 22.8% of BW) |  11.682 TFLOPS ( 38.6% of FP32)
+[M=2048, N=2048, K=2048]  AI = 341.3 FLOP/byte
+  sgemm v0                        12790.2 us |      3.9 GB/s (  1.3% of BW) |   1.343 TFLOPS (  4.4% of FP32)
+                               → cuBLAS 的 10.7%
+  sgemm v1                         9091.8 us |      5.5 GB/s (  1.8% of BW) |   1.890 TFLOPS (  6.2% of FP32)
+                               → cuBLAS 的 15.1%
+  sgemm v2                         4829.6 us |     10.4 GB/s (  3.5% of BW) |   3.557 TFLOPS ( 11.7% of FP32)
+                               → cuBLAS 的 28.5%
+  cuBLAS (torch.matmul)            1374.3 us |     36.6 GB/s ( 12.2% of BW) |  12.501 TFLOPS ( 41.3% of FP32)
+[M=4096, N=4096, K=4096]  AI = 682.7 FLOP/byte
+  sgemm v0                       157372.4 us |      1.3 GB/s (  0.4% of BW) |   0.873 TFLOPS (  2.9% of FP32)
+                               → cuBLAS 的 7.7%
+  sgemm v1                       125048.5 us |      1.6 GB/s (  0.5% of BW) |   1.099 TFLOPS (  3.6% of FP32)
+                               → cuBLAS 的 9.7%
+  sgemm v2                        60042.0 us |      3.4 GB/s (  1.1% of BW) |   2.289 TFLOPS (  7.6% of FP32)
+                               → cuBLAS 的 20.3%
+  cuBLAS (torch.matmul)           12188.9 us |     16.5 GB/s (  5.5% of BW) |  11.276 TFLOPS ( 37.2% of FP32)
+[M=16, N=4096, K=4096]  AI = 7.9 FLOP/byte
+  sgemm v0                          660.5 us |    102.4 GB/s ( 34.1% of BW) |   0.813 TFLOPS (  2.7% of FP32)
+                               → cuBLAS 的 43.6%
+  sgemm v1                          498.8 us |    135.6 GB/s ( 45.2% of BW) |   1.076 TFLOPS (  3.6% of FP32)
+                               → cuBLAS 的 57.7%
+  sgemm v2                       SKIP（形状不支持）
+  cuBLAS (torch.matmul)             287.9 us |    234.9 GB/s ( 78.3% of BW) |   1.865 TFLOPS (  6.2% of FP32)
+[M=4096, N=4096, K=32]  AI = 15.8 FLOP/byte
+  sgemm v0                         1121.3 us |     60.8 GB/s ( 20.3% of BW) |   0.958 TFLOPS (  3.2% of FP32)
+                               → cuBLAS 的 24.0%
+  sgemm v1                          762.0 us |     89.4 GB/s ( 29.8% of BW) |   1.409 TFLOPS (  4.7% of FP32)
+                               → cuBLAS 的 35.4%
+  sgemm v2                          414.0 us |    164.6 GB/s ( 54.9% of BW) |   2.593 TFLOPS (  8.6% of FP32)
+                               → cuBLAS 的 65.1%
+  cuBLAS (torch.matmul)             269.4 us |    253.0 GB/s ( 84.3% of BW) |   3.986 TFLOPS ( 13.2% of FP32)

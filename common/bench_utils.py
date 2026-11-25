@@ -9,6 +9,7 @@
     from bench_utils import Checker, benchmark, report, gpu_peaks
 """
 
+import math
 import os
 import re
 import sys
@@ -19,23 +20,26 @@ import torch
 # 3060 Laptop 的算力随功耗墙 (TGP) 变化很大 —— P1 路线第 13 步要你自己核实。
 # 也可以用环境变量覆盖：PEAK_BW_GBPS=300 PEAK_FP32_TFLOPS=30.3 python test_xxx.py
 _PEAKS = [
-    (r"3060", "RTX 3060 Laptop", 336.0, 12.7),
-    (r"\bL4\b", "L4", 300.0, 30.3),
-    (r"4090", "RTX 4090", 1008.0, 82.6),
+    # (名字匹配, 显示名, 带宽 GB/s, FP32 TFLOPS, BF16 Tensor Core TFLOPS（dense、FP32 累加；None = 未核实）)
+    (r"3060", "RTX 3060 Laptop", 336.0, 12.7, None),
+    (r"\bL4\b", "L4", 300.0, 30.3, 121.0),
+    (r"4090", "RTX 4090", 1008.0, 82.6, 165.2),
 ]
 
 
-def gpu_peaks():
-    """返回 (gpu 名字, 峰值带宽 GB/s, 峰值 FP32 TFLOPS)。未知 GPU 时峰值为 None。"""
+def gpu_peaks(kind="fp32"):
+    """返回 (gpu 名字, 峰值带宽 GB/s, 峰值算力 TFLOPS)。kind = "fp32" 或 "bf16"。未知时为 None。
+    环境变量可覆盖：PEAK_BW_GBPS / PEAK_FP32_TFLOPS / PEAK_BF16_TFLOPS"""
     name = torch.cuda.get_device_name()
-    bw, tf = None, None
-    for pattern, _, b, t in _PEAKS:
+    bw, tf32, tbf16 = None, None, None
+    for pattern, _, b, t, tb in _PEAKS:
         if re.search(pattern, name):
-            bw, tf = b, t
+            bw, tf32, tbf16 = b, t, tb
             break
     bw = float(os.environ.get("PEAK_BW_GBPS", bw or 0)) or None
-    tf = float(os.environ.get("PEAK_FP32_TFLOPS", tf or 0)) or None
-    return name, bw, tf
+    tf32 = float(os.environ.get("PEAK_FP32_TFLOPS", tf32 or 0)) or None
+    tbf16 = float(os.environ.get("PEAK_BF16_TFLOPS", tbf16 or 0)) or None
+    return name, bw, (tbf16 if kind == "bf16" else tf32)
 
 
 def benchmark(fn, *args, warmup=10, iters=100):
@@ -60,9 +64,9 @@ def print_gpu_header():
     print(f"GPU: {name} | 峰值带宽 {bw_s} | FP32 峰值 {tf_s}")
 
 
-def report(label, ms, bytes_moved=None, flops=None):
-    """打印一行：耗时、有效带宽(及占峰值%)、算力(及占峰值%)。"""
-    _, bw, tf = gpu_peaks()
+def report(label, ms, bytes_moved=None, flops=None, kind="fp32"):
+    """打印一行：耗时、有效带宽(及占峰值%)、算力(及占 kind 峰值%)。kind = "fp32" 或 "bf16"。"""
+    _, bw, tf = gpu_peaks(kind)
     line = f"  {label:<28s} {ms * 1000:10.1f} us"
     if bytes_moved is not None:
         gbps = bytes_moved / (ms * 1e6)
@@ -73,7 +77,7 @@ def report(label, ms, bytes_moved=None, flops=None):
         tflops = flops / (ms * 1e9)
         line += f" | {tflops:7.3f} TFLOPS"
         if tf:
-            line += f" ({tflops / tf * 100:5.1f}% of FP32)"
+            line += f" ({tflops / tf * 100:5.1f}% of {kind.upper()})"
     print(line)
 
 
@@ -110,6 +114,42 @@ class Checker:
                     )
             msg = f"max_abs_err={max_abs:.2e}" + ("  " + msg if msg else "")
         print(f"  [{'PASS' if ok else 'FAIL'}] {tag:<44s} {msg}")
+        if not ok:
+            self.n_fail += 1
+        return ok
+
+    def exact(self, tag, out, ref):
+        """逐位相同（torch.equal）：批不变 / 确定性测试用，不允许任何误差。"""
+        self.n_total += 1
+        ok = out.shape == ref.shape and out.dtype == ref.dtype and torch.equal(out, ref)
+        msg = ""
+        if not ok:
+            if out.shape != ref.shape or out.dtype != ref.dtype:
+                msg = f"shape/dtype 不同: {tuple(out.shape)} {out.dtype} vs {tuple(ref.shape)} {ref.dtype}"
+            else:
+                diff = (out.double() - ref.double()).abs()
+                n_bad = int((out != ref).sum())
+                idx = tuple((out != ref).nonzero()[0].tolist())
+                msg = f"{n_bad}/{out.numel()} 个元素不同，首个 {idx}，max_abs_diff={diff.max().item():.3e}"
+        print(f"  [{'PASS' if ok else 'FAIL'}] {tag:<44s} {'bitwise equal' if ok else msg}")
+        if not ok:
+            self.n_fail += 1
+        return ok
+
+    def similar(self, tag, out, ref, min_cos=0.9999, min_sqnr_db=30.0):
+        """余弦相似度 + SQNR（信噪比，dB）：FP8 / 低精度整体误差用。
+        SQNR = 10·log10(‖ref‖² / ‖out − ref‖²)；30 dB ≈ 相对误差 3%，40 dB ≈ 1%。"""
+        self.n_total += 1
+        o = out.detach().double().flatten()
+        r = ref.detach().double().flatten().to(o.device)
+        finite = bool(torch.isfinite(o).all())
+        cos = torch.nn.functional.cosine_similarity(o, r, dim=0).item() if finite else float("nan")
+        noise = ((o - r) ** 2).sum().item()
+        signal = (r ** 2).sum().item()
+        sqnr = float("inf") if noise == 0 else 10 * math.log10(max(signal, 1e-300) / noise)
+        ok = finite and cos >= min_cos and sqnr >= min_sqnr_db
+        print(f"  [{'PASS' if ok else 'FAIL'}] {tag:<44s} cos={cos:.6f} SQNR={sqnr:.1f} dB"
+              f"{'' if finite else '  (有 NaN/Inf)'}")
         if not ok:
             self.n_fail += 1
         return ok

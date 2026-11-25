@@ -6,6 +6,8 @@
 
 部分 kernel 基于 Columbia COMS 6998 High Performance Machine Learning 课程作业（HW3）扩展，已在下文和各算子的 `RESULTS.md` 中注明。
 
+当前正在补低精度 / Tensor Core 方向（BF16 GEMM、FlashAttention BF16、MoE 路由、SwiGLU 融合），计划和进度见 [ROADMAP.md](ROADMAP.md)。
+
 ## 结果一览（NVIDIA L4，fp32）
 
 | 算子 | 最好版本 | 指标 | 对比基线 |
@@ -29,17 +31,18 @@ elementwise/vec_add/ext/       Vector Add          v0、v1（float4）          
 reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0–v3                          ✅
 matmul/sgemm/ext/              SGEMM               v0 朴素、v1 tiling、v2 寄存器分块  ✅
 fused_kernel/flashattention/ext/  FlashAttention   v0                             ✅
-reduction/softmax/ext/         Softmax                                            🚧
-fused_kernel/RMSNorm/          RMSNorm                                            🚧
-fused_kernel/LayerNorm/        LayerNorm                                          🚧
-fused_kernel/fused_norm_residual/  Add + RMSNorm 融合                             🚧
-fused_kernel/pageattention/    PagedAttention（decode，fp32，简化 cache 布局）    🚧
+matmul/gemm_bf16/              BF16 GEMM（Triton）                                🚧
+reduction/softmax/ext/         Softmax             v0                             ✅
+fused_kernel/RMSNorm/          RMSNorm                                            ❄️
+fused_kernel/LayerNorm/        LayerNorm                                          ❄️
+fused_kernel/fused_norm_residual/  Add + RMSNorm 融合                             ❄️
+fused_kernel/pageattention/    PagedAttention（decode，fp32，简化 cache 布局）    ❄️
 
 reference/                     AI 生成的参考 kernel，只用于对照，不计入自己的实现
 matmul/sgemm/sgemm.cu 等       学习用的独立示例（来源见文末）
 ```
 
-✅ 已完成并有 L4 数据　🚧 测试和绑定已就绪，kernel 待写
+✅ 已完成　🚧 进行中（测试已就绪，kernel 待写）　❄️ 暂时冻结（测试和绑定已就绪，见 ROADMAP）
 
 ## 每个算子的 `ext/` 结构
 

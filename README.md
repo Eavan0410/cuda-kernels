@@ -6,6 +6,8 @@ Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch
 
 Some kernels extend my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3). This is noted below and in each operator's `RESULTS.md`.
 
+Current focus is low precision and Tensor Cores (BF16 GEMM, BF16 FlashAttention, MoE routing, fused SwiGLU). See [ROADMAP.md](ROADMAP.md) for the plan and status.
+
 ## Results (NVIDIA L4, fp32)
 
 | Operator | Best version | Result | Baseline |
@@ -29,17 +31,18 @@ elementwise/vec_add/ext/       Vector Add          v0, v1 (float4)              
 reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0-v3                            done
 matmul/sgemm/ext/              SGEMM               v0 naive, v1 tiling, v2 register blocking   done
 fused_kernel/flashattention/ext/  FlashAttention   v0                               done
-reduction/softmax/ext/         Softmax                                              in progress
-fused_kernel/RMSNorm/          RMSNorm                                              in progress
-fused_kernel/LayerNorm/        LayerNorm                                            in progress
-fused_kernel/fused_norm_residual/  fused add + RMSNorm                              in progress
-fused_kernel/pageattention/    PagedAttention (decode, fp32, simplified cache)      in progress
+matmul/gemm_bf16/              BF16 GEMM (Triton)                                   in progress
+reduction/softmax/ext/         Softmax             v0                               done
+fused_kernel/RMSNorm/          RMSNorm                                              paused
+fused_kernel/LayerNorm/        LayerNorm                                            paused
+fused_kernel/fused_norm_residual/  fused add + RMSNorm                              paused
+fused_kernel/pageattention/    PagedAttention (decode, fp32, simplified cache)      paused
 
 reference/                     AI-generated reference kernels, for comparison only
 matmul/sgemm/sgemm.cu etc.     standalone study examples (credits below)
 ```
 
-"In progress" means the tests and bindings are ready and the kernel is still to be written.
+"In progress" means the tests are ready and the kernel is being written. "Paused" means the tests and bindings are ready but the work is on hold for now (see ROADMAP.md).
 
 ## Inside each `ext/`
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在 L4 上一键：编译所有 ext → 跑所有测试 → ncu 抓 3 个代表性 kernel。
+# 在 L4 上一键：编译所有 CUDA ext → 跑所有测试（含 Triton）→ ncu 抓 3 个代表性 kernel。
 # 用法（仓库根目录，conda env hw 已激活）：
 #   bash tools/run_all_l4.sh            # 全部
 #   bash tools/run_all_l4.sh --no-ncu   # 跳过 ncu
@@ -10,25 +10,30 @@ OUT="$ROOT/results/L4"
 mkdir -p "$OUT"
 cd "$ROOT"
 
+# 名字|目录|测试脚本|是否需要 setup.py 编译（CUDA ext = yes，Triton = no）
 EXTS=(
-  "vec_add|elementwise/vec_add/ext|test_vec_add.py"
-  "reduce|reduction/reduce_sum&max/ext|test_reduce.py"
-  "sgemm|matmul/sgemm/ext|test_sgemm.py"
-  "flash_attn|fused_kernel/flashattention/ext|test_flashattention.py"
+  "vec_add|elementwise/vec_add/ext|test_vec_add.py|yes"
+  "reduce|reduction/reduce_sum&max/ext|test_reduce.py|yes"
+  "sgemm|matmul/sgemm/ext|test_sgemm.py|yes"
+  "flash_attn|fused_kernel/flashattention/ext|test_flashattention.py|yes"
+  "softmax|reduction/softmax/ext|test_softmax.py|yes"
+  "gemm_bf16|matmul/gemm_bf16|test_gemm_bf16.py|no"
 )
 
 nvidia-smi --query-gpu=name,driver_version,clocks.max.sm,clocks.max.mem --format=csv | tee "$OUT/gpu_info.txt"
 python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda)" | tee -a "$OUT/gpu_info.txt"
 
 for entry in "${EXTS[@]}"; do
-  IFS='|' read -r name dir test <<< "$entry"
+  IFS='|' read -r name dir test build <<< "$entry"
   echo
   echo "================ $name ================"
-  ( cd "$dir" && python setup.py build_ext --inplace > "$OUT/${name}_build.log" 2>&1 )
-  if [ $? -ne 0 ]; then
-    echo "[BUILD FAIL] $name，看 results/L4/${name}_build.log 最后几十行"
-    tail -30 "$OUT/${name}_build.log"
-    continue
+  if [ "$build" = "yes" ]; then
+    ( cd "$dir" && python setup.py build_ext --inplace > "$OUT/${name}_build.log" 2>&1 )
+    if [ $? -ne 0 ]; then
+      echo "[BUILD FAIL] $name，看 results/L4/${name}_build.log 最后几十行"
+      tail -30 "$OUT/${name}_build.log"
+      continue
+    fi
   fi
   ( cd "$dir" && python "$test" ) 2>&1 | tee "$OUT/${name}.txt"
 done

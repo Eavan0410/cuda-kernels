@@ -1,5 +1,4 @@
 """
-Name: Eavan Chen   UNI: yc4941
 Fused Residual Add + RMSNorm 的测试（边角料）。
 
 编译：python setup.py build_ext --inplace

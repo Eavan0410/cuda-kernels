@@ -1,5 +1,4 @@
 """
-Name: Eavan Chen   UNI: yc4941
 PagedAttention（decode，FP32，简化 cache 布局）的测试（边角料）。
 
 编译：python setup.py build_ext --inplace

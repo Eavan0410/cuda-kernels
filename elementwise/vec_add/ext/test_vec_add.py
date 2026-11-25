@@ -1,50 +1,55 @@
+"""
+Vector Add 的测试（边角料，多版本）。
+
+编译：python setup.py build_ext --inplace
+运行：python test_vec_add.py [--quick] [--version k]
+"""
+import sys
+from pathlib import Path
+
 import torch
-import my_ops
 
-def test_correctness():
-    for n in [1, 255, 256, 257, 1000, 1 << 26]: 
-        a = torch.randn(n, device="cuda")
-        b = torch.randn(n, device="cuda")
-        c = my_ops.vec_add(a, b)
-        torch.testing.assert_close(c, a+b) 
-        print(f"n={n}: OK")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "common"))
+from bench_utils import Checker, benchmark, clean_argv, report, run, selected_versions  # noqa: E402
 
-def test_invalid_input():
-    a = torch.randn(1000)     
-    b = torch.randn(1000)
-    try:
-        my_ops.vec_add(a, b)
-        print("FAIL: 应该报错但没有")
-    except RuntimeError as e:
-        print("OK, 正确地报错了:", e)
+import vec_add_ext as ext  # noqa: E402
 
-def benchmark(fn, a, b, warmup=5, iters=100):
-    for _ in range(warmup):
-        fn(a, b)
-    torch.cuda.synchronize()
+SIZES = [1, 2, 3, 4, 5, 31, 32, 33, 255, 256, 257, 1000, 4097, 65537, 1 << 20, (1 << 20) + 3]
 
-    start = torch.cuda.Event(enable_timing=True)
-    end = torch.cuda.Event(enable_timing=True)
-    start.record()
-    for _ in range(iters):
-        fn(a, b)
-    end.record()
-    end.synchronize()                                   
-    return start.elapsed_time(end) / iters      
 
-def test_performance():
+def probe(v):
+    x = torch.ones(8, device="cuda")
+    ext.vec_add(x, x, v)
+
+
+def test_correctness(ck):
+    for v in selected_versions(probe, ext.NUM_VERSIONS):
+        print(f"  --- v{v} ---")
+        for n in SIZES:
+            a = torch.randn(n, device="cuda")
+            b = torch.randn(n, device="cuda")
+            ck.close(f"v{v} n={n}", ext.vec_add(a, b, v), a.double() + b.double(), 1e-6, 1e-6)
+
+
+def test_invalid(ck):
+    a = torch.randn(100, device="cuda")
+    ck.expect_error("CPU tensor", lambda: ext.vec_add(a.cpu(), a.cpu()))
+    ck.expect_error("shape mismatch", lambda: ext.vec_add(a, a[:50]))
+    ck.expect_error("float16", lambda: ext.vec_add(a.half(), a.half()))
+    ck.expect_error("version 越界", lambda: ext.vec_add(a, a, 99))
+
+
+def perf():
     n = 1 << 26
     a = torch.randn(n, device="cuda")
     b = torch.randn(n, device="cuda")
-    bytes_moved = 3 * n * a.element_size()
-    l4_peak_gbps = 300.0
+    bytes_moved = 3 * n * 4  # 读 a、读 b、写 c
+    print(f"n = {n}，理论访存 {bytes_moved / 1e6:.0f} MB（带宽 bound）")
+    for v in selected_versions(probe, ext.NUM_VERSIONS):
+        report(f"vec_add v{v}", benchmark(ext.vec_add, a, b, v), bytes_moved)
+    report("torch a + b", benchmark(torch.add, a, b), bytes_moved)
 
-    for name, fn in [("my_ops", my_ops.vec_add), ("torch", lambda x, y: x + y)]:
-        ms = benchmark(fn, a, b)
-        gbps = bytes_moved/(ms*1e6)
-        print(f"{name:8s}: {ms*1000:8.1f} us, {gbps:6.1f} GB/s, {gbps / l4_peak_gbps * 100:5.1f}% of L4 peak")
 
 if __name__ == "__main__":
-    test_correctness()
-    test_invalid_input()
-    test_performance()
+    sections = [("各版本精度", test_correctness), ("非法输入", test_invalid)]
+    sys.exit(run(sections, Checker(), perf, clean_argv()))

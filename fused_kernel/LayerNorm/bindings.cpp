@@ -1,4 +1,3 @@
-// Name: Eavan Chen   UNI: yc4941
 // 边角料：layernorm_ext.layer_norm(x, weight, bias, eps=1e-5)，沿最后一维归一化
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>

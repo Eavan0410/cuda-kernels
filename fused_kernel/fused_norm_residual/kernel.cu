@@ -1,4 +1,3 @@
-// Name: Eavan Chen   UNI: yc4941
 // Fused Residual Add + RMSNorm —— kernel 和发射配置由你自己写；bindings / setup / test 已备好。
 //
 // 语义（和 test_fused_norm_residual.py 的参考实现一致）：

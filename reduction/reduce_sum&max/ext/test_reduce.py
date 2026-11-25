@@ -1,5 +1,4 @@
 """
-Name: Eavan Chen   UNI: yc4941
 Reduce Sum / Max 的测试（边角料，多版本）。
 
 编译：python setup.py build_ext --inplace

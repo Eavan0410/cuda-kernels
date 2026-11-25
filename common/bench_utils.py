@@ -153,3 +153,45 @@ def run(sections, checker, perf_fn, argv=None):
     else:
         print("精度没过，先不跑性能（先精度后性能）。")
     return code
+
+
+# ---------------- 多版本工具（各 test 共用） ----------------
+def implemented_versions(call, num_versions):
+    """call(v) 用一个小输入跑版本 v；抛 "not implemented" 的算没写，其余异常照常抛出。"""
+    vs = []
+    for v in range(num_versions):
+        try:
+            call(v)
+            vs.append(v)
+        except RuntimeError as e:
+            if "not implemented" not in str(e):
+                raise
+    return vs
+
+
+def selected_versions(call, num_versions, argv=None):
+    """已实现的版本；命令行带 --version k 时只保留 k。"""
+    argv = sys.argv[1:] if argv is None else argv
+    vs = implemented_versions(call, num_versions)
+    if "--version" in argv:
+        want = int(argv[argv.index("--version") + 1])
+        vs = [v for v in vs if v == want]
+    missing = [v for v in range(num_versions) if v not in implemented_versions(call, num_versions)]
+    if missing:
+        print(f"  [SKIP] v{missing} 还没实现")
+    return vs
+
+
+def clean_argv(argv=None):
+    """把 --version k 从参数里去掉，只留给 run() 判断 --quick。"""
+    argv = sys.argv[1:] if argv is None else argv
+    out, skip = [], False
+    for a in argv:
+        if skip:
+            skip = False
+            continue
+        if a == "--version":
+            skip = True
+            continue
+        out.append(a)
+    return out

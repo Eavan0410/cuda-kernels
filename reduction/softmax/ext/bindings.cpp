@@ -1,4 +1,3 @@
-// Name: Eavan Chen   UNI: yc4941
 // 边角料：softmax_ext.softmax(x)，沿最后一维做 softmax
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>

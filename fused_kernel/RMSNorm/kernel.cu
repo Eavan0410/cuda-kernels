@@ -1,4 +1,3 @@
-// Name: Eavan Chen   UNI: yc4941
 // RMSNorm 前向 —— kernel 和发射配置由你自己写；bindings / setup / test 已备好。
 //
 // 语义（和 test_rmsnorm.py 的参考实现一致，同 LLaMA / Qwen 的 RMSNorm）：

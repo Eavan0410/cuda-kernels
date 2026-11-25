@@ -1,4 +1,3 @@
-// Name: Eavan Chen   UNI: yc4941
 // PagedAttention（decode，FP32 基础版）—— kernel 由你自己写；bindings / setup / test 已备好。
 // 项目文档把 int8 PagedAttention 放在 P2（KV cache 量化）。这里先写 FP32 版，P2 在它上面改成 int8。
 //

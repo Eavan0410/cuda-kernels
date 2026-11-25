@@ -1,4 +1,3 @@
-// Name: Eavan Chen   UNI: yc4941
 // 边角料：fused_norm_residual_ext.fused_add_rmsnorm(x, residual, weight, eps=1e-6)
 //   返回 (out, residual_out)：
 //     residual_out = x + residual              ← 给下一层当残差用

@@ -1,4 +1,3 @@
-# Name: Eavan Chen   UNI: yc4941
 # 编译：cd 到本目录，python setup.py build_ext --inplace
 # 生成 softmax_ext*.so 后，测试里直接 import softmax_ext
 from setuptools import setup

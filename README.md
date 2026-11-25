@@ -2,98 +2,88 @@
 
 English · [简体中文](README.zh-CN.md)
 
-A collection of standalone CUDA kernels and benchmarks for learning GPU performance optimization. The examples cover coalesced memory access, warp-level reductions, tiled matrix multiplication, and fused attention with online softmax.
+Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch reference sets the accuracy bar, the host and kernel code is bound to PyTorch with pybind11, each kernel is improved over several versions, and performance is checked against both a Roofline estimate and Nsight Compute. All numbers were measured on an NVIDIA L4.
+
+Some kernels extend my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3). This is noted below and in each operator's `RESULTS.md`.
+
+## Results (NVIDIA L4, fp32)
+
+| Operator | Best version | Result | Baseline |
+| --- | --- | --- | --- |
+| [Reduce Sum](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **90.2%** of peak bandwidth (ncu DRAM throughput 97.8%) | `torch.sum` 86.0% |
+| [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
+| [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | **83.1%** of peak bandwidth | `torch.add` 78.7% |
+| [SGEMM](matmul/sgemm/ext/RESULTS.md) | v2 2×2 register blocking | **31.7%** of cuBLAS at 1024³, **65.1%** at K=32 | cuBLAS (TF32 off) |
+| [FlashAttention forward](fused_kernel/flashattention/ext/RESULTS.md) | v0 | online softmax, no S×S score matrix in memory; not tuned yet | PyTorch SDPA |
+
+Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
+
+## Layout
+
+```
+common/bench_utils.py          shared test helpers: GPU peaks, timing, accuracy checks, version handling
+tools/run_all_l4.sh            build + test + ncu for every operator, output in results/L4/
+tools/ncu_one.py               runs one version of one operator, for ncu
+
+elementwise/vec_add/ext/       Vector Add          v0, v1 (float4)                  done
+reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0-v3                            done
+matmul/sgemm/ext/              SGEMM               v0 naive, v1 tiling, v2 register blocking   done
+fused_kernel/flashattention/ext/  FlashAttention   v0                               done
+reduction/softmax/ext/         Softmax                                              in progress
+fused_kernel/RMSNorm/          RMSNorm                                              in progress
+fused_kernel/LayerNorm/        LayerNorm                                            in progress
+fused_kernel/fused_norm_residual/  fused add + RMSNorm                              in progress
+fused_kernel/pageattention/    PagedAttention (decode, fp32, simplified cache)      in progress
+
+reference/                     AI-generated reference kernels, for comparison only
+matmul/sgemm/sgemm.cu etc.     standalone study examples (credits below)
+```
+
+"In progress" means the tests and bindings are ready and the kernel is still to be written.
+
+## Inside each `ext/`
+
+| File | Purpose |
+| --- | --- |
+| `kernel.cu` | kernels for each version (`xxx_v0`, `xxx_v1`, ...) and the host launcher that picks one by `version` |
+| `kernel.h` | launcher declaration and number of versions |
+| `bindings.cpp` | input checks (`TORCH_CHECK`) and the pybind11 binding; choose a version with `version=` |
+| `setup.py` | builds the Python module (sm_86 + sm_89, with `-lineinfo`) |
+| `test_*.py` | float64 reference, accuracy tests (tails, numerical edge cases, bad inputs), and a timing table for all versions |
+| `RESULTS.md` | setup, per-version numbers, ncu metrics and notes |
 
 ## Quick start
 
-The build commands target an NVIDIA L4 (`sm_89`) and use CUDA Toolkit 12.8 on Linux. The standalone examples compile directly with `nvcc`. SGEMM and SGEMV link against cuBLAS.
-
-From the repository root, build and run Vector Add and tiled attention.
+Needs CUDA 12.8 and a matching PyTorch (2.9.0+cu128 here).
 
 ```bash
-mkdir -p build-l4
-
-nvcc -O3 -arch=sm_89 elementwise/vec_add/vec_add.cu -o build-l4/vec_add
-./build-l4/vec_add
-
-nvcc -O3 -arch=sm_89 fused_kernel/flashattention/flashattention.cu -o build-l4/flashattention
-./build-l4/flashattention
-```
-
-Vector Add checks the output and reports mean kernel time and effective bandwidth. The attention example uses FP64 to compare the tiled result against a CPU reference and reports mean kernel time and maximum absolute error. It computes non-causal scaled dot-product attention without storing the full score matrix.
-
-## Kernels
-
-| Kernel | Implementation |
-| --- | --- |
-| [Vector Add](elementwise/vec_add/vec_add.cu) | Coalesced grid-stride loop |
-| [Max](reduction/max/max.cu) | Warp shuffle and block reduction |
-| [Sum](reduction/sum/sum.cu) | Shared-memory, warp-shuffle, and vectorized reduction variants |
-| [Vector Softmax](reduction/softmax/softmax.cu) | Separate reduction and normalization passes |
-| [Matrix Softmax](reduction/softmax_matrix/softmax_matrix.cu) | Warp-level row and column reductions |
-| [Transpose](transpose/transpose.cu) | Coalesced access, shared-memory padding, and swizzling |
-| [SGEMV](matmul/gemv/sgemv_k32.cu) | Warp-level reduction with a cuBLAS baseline |
-| [SGEMM](matmul/sgemm/README.md) | Seven FP32 variants, from a naive kernel to vectorized loads and double buffering, with a cuBLAS baseline |
-| [FlashAttention-style example](fused_kernel/flashattention/flashattention.cu) | One block per query, tiled scores, and online softmax |
-
-## Build the other examples
-
-Run these commands from the repository root after creating `build-l4/`.
-
-```bash
-nvcc -O3 -arch=sm_89 reduction/max/max.cu -o build-l4/max
-nvcc -O3 -arch=sm_89 reduction/sum/sum.cu -o build-l4/sum
-nvcc -O3 -arch=sm_89 reduction/softmax/softmax.cu -o build-l4/softmax
-nvcc -O3 -arch=sm_89 reduction/softmax_matrix/softmax_matrix.cu -o build-l4/softmax_matrix
-nvcc -O3 -arch=sm_89 transpose/transpose.cu -o build-l4/transpose
-nvcc -O3 -arch=sm_89 matmul/gemv/sgemv_k32.cu -lcublas -o build-l4/sgemv_k32
-nvcc -O3 -arch=sm_89 matmul/sgemm/sgemm.cu -lcublas -o build-l4/sgemm
-
-./build-l4/sgemm 0   # cuBLAS baseline
-./build-l4/sgemm 7   # Double-buffered kernel
-```
-
-Run `bash matmul/sgemm/tools/test.sh` to benchmark cuBLAS and all seven SGEMM variants. The script writes per-variant logs to `matmul/sgemm/build-l4/benchmarks/`.
-
-## PyTorch extension
-
-Vector Add has an optional PyTorch extension. Use an environment with PyTorch 2.9.0 built for CUDA 12.8 and a matching CUDA Toolkit.
-
-```bash
-cd elementwise/vec_add/ext
+cd matmul/sgemm/ext
 python setup.py build_ext --inplace
-python test_vec_add.py
+python test_sgemm.py               # all versions; timing only runs if every accuracy check passes
+python test_sgemm.py --quick       # accuracy only
+python test_sgemm.py --version 2   # v2 only
 ```
 
-## Profiling
+The reduce folder name contains `&`, so quote it: `cd "reduction/reduce_sum&max/ext"`.
 
-The repository does not yet include measured L4 benchmark results. To collect a Vector Add profile after the five warm-up launches, run Nsight Compute from the repository root.
+Everything on the L4 in one go:
 
 ```bash
-ncu --kernel-name vec_add_kernel --launch-skip 5 --launch-count 1 ./build-l4/vec_add
+bash tools/run_all_l4.sh            # output in results/L4/
+bash tools/run_all_l4.sh --no-ncu
 ```
 
-The reported percentage of peak uses the L4's [300 GB/s theoretical memory bandwidth][l4-specs].
-
-## Acknowledgments
-
-- The SGEMM example was adapted from [NVIDIA_SGEMM_PRACTICE](https://github.com/wangzyon/NVIDIA_SGEMM_PRACTICE). Another design reference is [Optimizing SGEMM on NVIDIA Turing GPUs](https://github.com/yzhaiustc/Optimizing-SGEMM-on-NVIDIA-Turing-GPUs).
-- The SGEMV example references [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu).
-
-[l4-specs]: https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf
-
-
-## PyTorch extensions (`ext/`)
-
-Each operator's `ext/` folder follows the same layout: `kernel.cu` (kernel body left as TODO, launch config defaults to a v0 setup), `kernel.h`, `bindings.cpp` (input checks + pybind11), `setup.py` (sm_86 + sm_89, `-lineinfo`) and `test_*.py` (float64 reference, correctness cases incl. tails / numerical stability / invalid inputs, then a benchmark against PyTorch). Shared helpers live in `common/bench_utils.py`.
-
-Operators: reduce sum/max, softmax, LayerNorm, RMSNorm, fused add + RMSNorm, SGEMM, FlashAttention forward, decode PagedAttention (fp32, simplified cache layout).
+Profiling one version with ncu (`--clock-control none` keeps the normal clocks, so the timing matches the benchmark):
 
 ```bash
-cd reduction/reduce/ext
-python setup.py build_ext --inplace
-python test_reduce.py          # correctness first, benchmark only if all cases pass
-python test_reduce.py --quick  # correctness only
+sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v1 \
+  --launch-skip 1 --launch-count 1 --section SpeedOfLight --section MemoryWorkloadAnalysis \
+  $(which python) tools/ncu_one.py reduce_sum 1
 ```
 
-`reference/ai_ext_kernels/` holds AI-generated kernels kept for comparison only.
+## Credits
+
+- SGEMM v1/v2 and FlashAttention v0 are ported from my own Columbia COMS 6998 HPML HW3 (Part A matmul, Part C2 tiled attention), changed to raw-pointer / multi-head / fp32 interfaces and added to the shared tests.
+- `matmul/sgemm/sgemm.cu` is adapted from [NVIDIA_SGEMM_PRACTICE](https://github.com/wangzyon/NVIDIA_SGEMM_PRACTICE), with ideas from [Optimizing SGEMM on NVIDIA Turing GPUs](https://github.com/yzhaiustc/Optimizing-SGEMM-on-NVIDIA-Turing-GPUs).
+- `matmul/gemv/sgemv_k32.cu` follows [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu).
+- The L4 memory bandwidth of 300 GB/s comes from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).

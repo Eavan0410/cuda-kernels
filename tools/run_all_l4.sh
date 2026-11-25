@@ -40,11 +40,12 @@ fi
 
 NCU="$(command -v ncu)"
 PY="$(command -v python)"
+# --clock-control none：不锁频，ncu 的耗时 / 带宽才能和 benchmark 对得上（默认会锁在 ~800 MHz 基础频率）
 SECTIONS="--section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section Occupancy --section LaunchStats"
 run_ncu () {   # $1 = op  $2 = version  $3 = kernel 名（regex）
   echo
   echo "================ ncu: $1 v$2 ================"
-  sudo -E env "PATH=$PATH" "$NCU" -k "regex:$3" --launch-skip 1 --launch-count 1 $SECTIONS \
+  sudo -E env "PATH=$PATH" "$NCU" --clock-control none -k "regex:$3" --launch-skip 1 --launch-count 1 $SECTIONS \
     "$PY" tools/ncu_one.py "$1" "$2" 2>&1 | tee "$OUT/ncu_${1}_v${2}.txt"
 }
 run_ncu reduce_sum 1 "reduce_sum_v1"     # 带宽 bound 的代表

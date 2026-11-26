@@ -1,7 +1,8 @@
 """
 所有 ext/ 测试共用的小工具（边角料，不用改）：
   - GPU 峰值表：自动识别 3060 / L4 / 4090，算带宽利用率、算力利用率
-  - benchmark：warmup + CUDA Event 计时
+  - benchmark：warmup + CUDA Event 计时（热缓存、取平均）
+  - benchmark_cold：每次清 L2、取中位数（冷缓存口径）
   - Checker：和 PyTorch 参考实现逐个对比，失败时打印第一个出错的位置，方便 debug
 
 在测试文件里这样用：
@@ -24,6 +25,7 @@ _PEAKS = [
     (r"3060", "RTX 3060 Laptop", 336.0, 12.7, None),
     (r"\bL4\b", "L4", 300.0, 30.3, 121.0),
     (r"4090", "RTX 4090", 1008.0, 82.6, 165.2),
+    (r"H20", "H20 96GB", 4000.0, 44.0, 148.0),
 ]
 
 
@@ -55,6 +57,32 @@ def benchmark(fn, *args, warmup=10, iters=100):
     end.record()
     end.synchronize()
     return start.elapsed_time(end) / iters
+
+
+_L2_FLUSH = None
+
+
+def benchmark_cold(fn, *args, warmup=10, iters=100):
+    """冷缓存计时：每个样本前清 L2（写 256 MB 缓冲），单次调用用一对 CUDA Event，
+    取 iters 个样本的中位数（毫秒）。比 benchmark() 慢且数字偏大，但更接近真实推理里数据不在 L2 的情况。"""
+    global _L2_FLUSH
+    if _L2_FLUSH is None:
+        _L2_FLUSH = torch.empty(256 * 1024 * 1024, dtype=torch.uint8, device="cuda")
+    for _ in range(warmup):
+        fn(*args)
+    torch.cuda.synchronize()
+    samples = []
+    for _ in range(iters):
+        _L2_FLUSH.zero_()
+        start = torch.cuda.Event(enable_timing=True)
+        end = torch.cuda.Event(enable_timing=True)
+        start.record()
+        fn(*args)
+        end.record()
+        end.synchronize()
+        samples.append(start.elapsed_time(end))
+    samples.sort()
+    return samples[len(samples) // 2]
 
 
 def print_gpu_header():

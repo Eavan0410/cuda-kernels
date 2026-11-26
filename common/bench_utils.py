@@ -21,38 +21,40 @@ import torch
 # 3060 Laptop 的算力随功耗墙 (TGP) 变化很大 —— P1 路线第 13 步要你自己核实。
 # 也可以用环境变量覆盖：PEAK_BW_GBPS=300 PEAK_FP32_TFLOPS=30.3 python test_xxx.py
 _PEAKS = [
-    # (名字匹配, 显示名, 带宽 GB/s, FP32 TFLOPS, BF16 Tensor Core TFLOPS（dense、FP32 累加；None = 未核实）)
+    # (名字匹配, 显示名, 带宽 GB/s, FP32 TFLOPS, BF16 Tensor Core TFLOPS, FP8 Tensor Core TFLOPS)
+    # Tensor Core 一律 dense、FP32 累加；None = 未核实或不支持（3060 是 Ampere，没有 FP8）
     # 按顺序匹配，更具体的名字放前面（H100 PCIe/NVL 在 H100 前；H20 用 \b 避免匹配到 H200）。
     # 数据中心卡
-    (r"B200", "B200", 8000.0, 75.0, 2250.0),
-    (r"H200", "H200", 4800.0, 67.0, 989.0),
-    (r"H100.*PCIe", "H100 PCIe", 2000.0, 51.0, 756.0),
-    (r"H100.*NVL", "H100 NVL", 3900.0, 60.0, 835.0),
-    (r"H100", "H100 SXM", 3350.0, 67.0, 989.0),
-    (r"\bH20\b", "H20 96GB", 4000.0, 44.0, 148.0),
-    (r"\bL4\b", "L4", 300.0, 30.3, 121.0),
+    (r"B200", "B200", 8000.0, 75.0, 2250.0, 4500.0),
+    (r"H200", "H200", 4800.0, 67.0, 989.0, 1979.0),
+    (r"H100.*PCIe", "H100 PCIe", 2000.0, 51.0, 756.0, 1513.0),
+    (r"H100.*NVL", "H100 NVL", 3900.0, 60.0, 835.0, None),
+    (r"H100", "H100 SXM", 3350.0, 67.0, 989.0, 1979.0),
+    (r"\bH20\b", "H20 96GB", 4000.0, 44.0, 148.0, 296.0),
+    (r"\bL4\b", "L4", 300.0, 30.3, 121.0, 242.5),
     # 消费级卡（BF16 只有 FP32 累加，峰值是 FP16 累加的一半）
-    (r"5090", "RTX 5090", 1792.0, 104.8, 209.5),
-    (r"5080", "RTX 5080", 960.0, 56.3, 112.6),
-    (r"4090", "RTX 4090", 1008.0, 82.6, 165.2),
-    (r"4080", "RTX 4080", 716.8, 48.7, 97.5),
-    (r"3060", "RTX 3060 Laptop", 336.0, 12.7, None),
+    (r"5090", "RTX 5090", 1792.0, 104.8, 209.5, None),
+    (r"5080", "RTX 5080", 960.0, 56.3, 112.6, None),
+    (r"4090", "RTX 4090", 1008.0, 82.6, 165.2, 330.3),
+    (r"4080", "RTX 4080", 716.8, 48.7, 97.5, None),
+    (r"3060", "RTX 3060 Laptop", 336.0, 12.7, None, None),
 ]
 
 
 def gpu_peaks(kind="fp32"):
-    """返回 (gpu 名字, 峰值带宽 GB/s, 峰值算力 TFLOPS)。kind = "fp32" 或 "bf16"。未知时为 None。
-    环境变量可覆盖：PEAK_BW_GBPS / PEAK_FP32_TFLOPS / PEAK_BF16_TFLOPS"""
+    """返回 (gpu 名字, 峰值带宽 GB/s, 峰值算力 TFLOPS)。kind = "fp32" / "bf16" / "fp8"。未知时为 None。
+    环境变量可覆盖：PEAK_BW_GBPS / PEAK_FP32_TFLOPS / PEAK_BF16_TFLOPS / PEAK_FP8_TFLOPS"""
+    if kind not in ("fp32", "bf16", "fp8"):
+        raise ValueError(f"kind 只能是 fp32 / bf16 / fp8，收到 {kind!r}")
     name = torch.cuda.get_device_name()
-    bw, tf32, tbf16 = None, None, None
-    for pattern, _, b, t, tb in _PEAKS:
+    bw, peaks = None, {"fp32": None, "bf16": None, "fp8": None}
+    for pattern, _, b, t32, tbf16, tfp8 in _PEAKS:
         if re.search(pattern, name):
-            bw, tf32, tbf16 = b, t, tb
+            bw, peaks = b, {"fp32": t32, "bf16": tbf16, "fp8": tfp8}
             break
     bw = float(os.environ.get("PEAK_BW_GBPS", bw or 0)) or None
-    tf32 = float(os.environ.get("PEAK_FP32_TFLOPS", tf32 or 0)) or None
-    tbf16 = float(os.environ.get("PEAK_BF16_TFLOPS", tbf16 or 0)) or None
-    return name, bw, (tbf16 if kind == "bf16" else tf32)
+    tf = float(os.environ.get(f"PEAK_{kind.upper()}_TFLOPS", peaks[kind] or 0)) or None
+    return name, bw, tf
 
 
 def benchmark(fn, *args, warmup=10, iters=100):
@@ -82,11 +84,11 @@ def benchmark_cold(fn, *args, warmup=10, iters=100):
     for _ in range(warmup):
         fn(*args)
     torch.cuda.synchronize()
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
     samples = []
     for _ in range(iters):
         _L2_FLUSH.zero_()
-        start = torch.cuda.Event(enable_timing=True)
-        end = torch.cuda.Event(enable_timing=True)
         start.record()
         fn(*args)
         end.record()
@@ -104,7 +106,7 @@ def print_gpu_header():
 
 
 def report(label, ms, bytes_moved=None, flops=None, kind="fp32"):
-    """打印一行：耗时、有效带宽(及占峰值%)、算力(及占 kind 峰值%)。kind = "fp32" 或 "bf16"。"""
+    """打印一行：耗时、有效带宽(及占峰值%)、算力(及占 kind 峰值%)。kind = "fp32" / "bf16" / "fp8"。"""
     _, bw, tf = gpu_peaks(kind)
     line = f"  {label:<28s} {ms * 1000:10.1f} us"
     if bytes_moved is not None:
@@ -160,6 +162,7 @@ class Checker:
     def exact(self, tag, out, ref):
         """逐位相同（torch.equal）：批不变 / 确定性测试用，不允许任何误差。"""
         self.n_total += 1
+        ref = ref.to(out.device)
         ok = out.shape == ref.shape and out.dtype == ref.dtype and torch.equal(out, ref)
         msg = ""
         if not ok:
@@ -179,6 +182,10 @@ class Checker:
         """余弦相似度 + SQNR（信噪比，dB）：FP8 / 低精度整体误差用。
         SQNR = 10·log10(‖ref‖² / ‖out − ref‖²)；30 dB ≈ 相对误差 3%，40 dB ≈ 1%。"""
         self.n_total += 1
+        if out.shape != ref.shape:
+            print(f"  [FAIL] {tag:<44s} shape 不同: out {tuple(out.shape)} vs ref {tuple(ref.shape)}")
+            self.n_fail += 1
+            return False
         o = out.detach().double().flatten()
         r = ref.detach().double().flatten().to(o.device)
         finite = bool(torch.isfinite(o).all())
@@ -274,11 +281,12 @@ def implemented_versions(call, num_versions):
 def selected_versions(call, num_versions, argv=None):
     """已实现的版本；命令行带 --version k 时只保留 k。"""
     argv = sys.argv[1:] if argv is None else argv
-    vs = implemented_versions(call, num_versions)
+    all_vs = implemented_versions(call, num_versions)
+    vs = all_vs
     if "--version" in argv:
         want = int(argv[argv.index("--version") + 1])
         vs = [v for v in vs if v == want]
-    missing = [v for v in range(num_versions) if v not in implemented_versions(call, num_versions)]
+    missing = [v for v in range(num_versions) if v not in all_vs]
     if missing:
         print(f"  [SKIP] v{missing} 还没实现")
     return vs

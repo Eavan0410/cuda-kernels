@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
-from bench_utils import Checker, benchmark, report, run  # noqa: E402
+from bench_utils import Checker, benchmark, poison_copy, report, run  # noqa: E402
 
 from gemm_bf16 import gemm_bf16, gemm_bf16_kernel  # noqa: E402
 
@@ -55,6 +55,14 @@ def test_strides(ck):
     ck.close("A 为非连续（转置视图）", gemm_bf16(at, b), ref(a, b), ATOL, RTOL)
 
 
+def test_poison(ck):
+    # 输入周围的显存全是 NaN：mask 写错或漏写 other=0.0，读到范围外就会得到 NaN
+    for M, N, K in [(33, 65, 129), (127, 255, 63), (16, 4096, 4096)]:
+        a, b = make(M, N, K)
+        pa, pb = poison_copy(a, mode="rows"), poison_copy(b, mode="rows")
+        ck.close(f"越界检测 M={M} N={N} K={K}", gemm_bf16(pa, pb), ref(a, b), ATOL, RTOL)
+
+
 def test_selfcheck(ck):
     a, b = make(1024, 1024, 1024)
     ck.close("cuBLAS BF16 vs 参考（自检容差）", torch.matmul(a, b), ref(a, b), ATOL, RTOL)
@@ -90,6 +98,7 @@ if __name__ == "__main__":
     sections = [
         ("精度", test_correctness),
         ("非连续输入", test_strides),
+        ("越界读检测（输入周围填 NaN）", test_poison),
         ("容差自检", test_selfcheck),
         ("非法输入", test_invalid),
     ]

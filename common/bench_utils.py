@@ -195,6 +195,29 @@ def run(sections, checker, perf_fn, argv=None):
     return code
 
 
+# ---------------- 越界读检测：把输入放进一块填满 NaN 的更大显存里 ----------------
+def poison_copy(t, pad=128, mode="flat"):
+    """返回和 t 数值相同的张量，但它周围的显存全是 NaN。kernel 只要读到范围外的数据，结果就会变成 NaN。
+    专门抓 Triton 里 tl.load(..., mask=...) 漏写 other=0.0、或 mask 写错的 bug。
+      mode="flat"：整块数据前后各补 pad 个 NaN，返回连续张量（适合要求 contiguous 的 kernel）
+      mode="rows"：只用于 2-D，每行右边补 pad 个 NaN、下面再补一行，返回非连续视图（stride(0) = 列数 + pad），
+                   能抓到「列方向越界」——按行宽读多了的错误
+    只适用于浮点类型。"""
+    nan = float("nan")
+    if mode == "flat":
+        buf = torch.full((t.numel() + 2 * pad,), nan, dtype=t.dtype, device=t.device)
+        view = buf[pad:pad + t.numel()].view(t.shape)
+    elif mode == "rows":
+        if t.dim() != 2:
+            raise ValueError("mode='rows' 只支持 2-D 张量")
+        r, c = t.shape
+        buf = torch.full((r + 1, c + pad), nan, dtype=t.dtype, device=t.device)
+        view = buf[:r, :c]
+    else:
+        raise ValueError(f"unknown mode {mode}")
+    view.copy_(t)
+    return view
+
 # ---------------- 多版本工具（各 test 共用） ----------------
 def implemented_versions(call, num_versions):
     """call(v) 用一个小输入跑版本 v；抛 "not implemented" 的算没写，其余异常照常抛出。"""

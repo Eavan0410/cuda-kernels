@@ -6,6 +6,14 @@ kernel 由你自己写；wrapper（参数检查、grid、调用）和 autotune �
 
 grid 是一维的：一共 cdiv(M, BLOCK_M) * cdiv(N, BLOCK_N) 个 program，每个 program 算 C 的一个
 BLOCK_M × BLOCK_N 块。program 编号 → (块行, 块列) 的映射由你在 kernel 里决定（GROUP_SIZE_M 就用在这里）。
+
+对照笔记：
+  06 CUDA编程基础 §C.4「Tiling GEMM 骨架」         —— 同一套分块思路的 CUDA 写法（row/col 的算法 ↔ offs_m/offs_n）
+  09 Chapter6-编译器 §6.4.2「Block Tiling」          —— BM×BN 分块、沿 K 以 BK 滑动、算术强度怎么算
+  09 Chapter6-编译器 §6.4.7「不同 Shape 的切分策略」 —— 窄 M / 浅 K 时 block 大小怎么选（对应 autotune 的候选配置）
+  03 前置基础-GPU硬件 §2「L2 Cache 全卡共享」        —— 下一轮 GROUP_SIZE_M 提高 L2 命中率的原理
+  09 Chapter6-编译器 §1.1 / §2.2                     —— Triton 在 torch.compile / Inductor 里的位置
+Triton 语法本身笔记里没有，对照 Triton 官方教程 03「Matrix Multiplication」。
 """
 import torch
 import triton
@@ -36,8 +44,22 @@ def gemm_bf16_kernel(
     BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, BLOCK_K: tl.constexpr,
     GROUP_SIZE_M: tl.constexpr,
 ):
-    # TODO
-    pass
+    # ---- 1. 我是第几号 program → 负责 C 的第几块行、第几块列（先按行优先排，GROUP_SIZE_M 下一轮再用）----
+    pid = tl.program_id(axis=0)
+    num_pid_n = tl.cdiv(N, BLOCK_N)          # C 每一「块行」有几块
+    pid_m = ___1___
+    pid_n = ___2___
+
+    # ---- 2. 这一块涉及的行号、列号，以及第一块 A、B 的地址 ----
+    offs_m = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)    # [BLOCK_M]：这一块覆盖 C 的哪几行
+    offs_n = ___3___                                      # [BLOCK_N]：这一块覆盖 C 的哪几列
+    offs_k = tl.arange(0, BLOCK_K)                        # [BLOCK_K]：K 方向第一段
+
+    a_ptrs = a_ptr + offs_m[:, None] * stride_am + offs_k[None, :] * stride_ak   # [BLOCK_M, BLOCK_K]
+    b_ptrs = ___4___                                                              # [BLOCK_K, BLOCK_N]
+
+    # ---- 3. 沿 K 循环 + tl.dot（下一轮）----
+    # ---- 4. 写回 C（下一轮）----
 
 
 def gemm_bf16(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:

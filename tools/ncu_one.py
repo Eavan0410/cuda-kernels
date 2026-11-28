@@ -4,6 +4,7 @@
 用法（在仓库根目录）：
   python tools/ncu_one.py reduce_sum 1
   python tools/ncu_one.py sgemm 2
+  python tools/ncu_one.py topk_softmax 1
 """
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ EXT_DIRS = {
     "reduce_max": ROOT / "reduction/reduce_sum&max/ext",
     "sgemm": ROOT / "matmul/sgemm/ext",
     "flash_attn": ROOT / "fused_kernel/flashattention/ext",
+    "topk_softmax": ROOT / "moe/topk_softmax/ext",
 }
 
 
@@ -44,6 +46,10 @@ def main():
         import flashattention_ext as ext
         q, k, v = (torch.randn(4, 8, 1024, 64, device="cuda") for _ in range(3))
         call = lambda: ext.flash_attn_fwd(q, k, v, False, None, ver)  # noqa: E731
+    elif op == "topk_softmax":
+        import topk_ext as ext
+        x = torch.randn(16384, 256, device="cuda").to(torch.bfloat16)
+        call = lambda: ext.topk_softmax(x, 8, True, ver)  # noqa: E731
     else:
         raise SystemExit(f"unknown op {op}")
 

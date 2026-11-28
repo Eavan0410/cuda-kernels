@@ -18,7 +18,7 @@ import sys
 import torch
 
 # 官方规格（FP32 指 CUDA Core 标量算力，不含 Tensor Core）。
-# 3060 Laptop 的算力随功耗墙 (TGP) 变化很大 —— P1 路线第 13 步要你自己核实。
+# 3060 Laptop 的算力随功耗墙 (TGP) 变化很大，表里的值需要自己核实。
 # 也可以用环境变量覆盖：PEAK_BW_GBPS=300 PEAK_FP32_TFLOPS=30.3 python test_xxx.py
 _PEAKS = [
     # (名字匹配, 显示名, 带宽 GB/s, FP32 TFLOPS, BF16 Tensor Core TFLOPS, FP8 Tensor Core TFLOPS)

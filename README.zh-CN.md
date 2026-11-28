@@ -33,13 +33,17 @@ matmul/sgemm/ext/              SGEMM               v0 朴素、v1 tiling、v2 �
 fused_kernel/flashattention/ext/  FlashAttention   v0                             ✅
 matmul/gemm_bf16/              BF16 GEMM（Triton）                                🚧
 reduction/softmax/ext/         Softmax             v0                             ✅
+moe/topk_softmax/ext/          MoE top-k softmax   v0 warp 级、v1 16B 向量化读      ✅
 fused_kernel/RMSNorm/          RMSNorm                                            ❄️
 fused_kernel/LayerNorm/        LayerNorm                                          ❄️
 fused_kernel/fused_norm_residual/  Add + RMSNorm 融合                             ❄️
 fused_kernel/pageattention/    PagedAttention（decode，fp32，简化 cache 布局）    ❄️
 
 reference/                     AI 生成的参考 kernel，只用于对照，不计入自己的实现
-matmul/sgemm/sgemm.cu 等       学习用的独立示例（来源见文末）
+
+学习用的独立示例（单个 .cu，不接共用测试；来源见文末）：
+elementwise/vec_add/vec_add.cu、reduction/softmax/softmax.cu、reduction/softmax_matrix/、
+matmul/sgemm/sgemm.cu（+ tools/test.sh）、matmul/gemv/sgemv_k32.cu、fused_kernel/flashattention/flashattention.cu、transpose/
 ```
 
 ✅ 已完成　🚧 进行中（测试已就绪，kernel 待写）　❄️ 暂时冻结（测试和绑定已就绪，见 ROADMAP）
@@ -75,6 +79,8 @@ python test_sgemm.py --version 2   # 只测 v2
 bash tools/run_all_l4.sh            # 结果写到 results/L4/
 bash tools/run_all_l4.sh --no-ncu
 ```
+
+`results/L4/` 里不带 `_noclock` 的 `ncu_*.txt` 是加 `--clock-control none` 之前抓的，ncu 把 SM 频率锁在约 800 MHz：百分比可以看，耗时不能和 benchmark 对比。
 
 单独用 ncu 分析某个版本（`--clock-control none` 不锁频，耗时才能和 benchmark 对上）：
 

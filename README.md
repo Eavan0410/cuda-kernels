@@ -33,13 +33,17 @@ matmul/sgemm/ext/              SGEMM               v0 naive, v1 tiling, v2 regis
 fused_kernel/flashattention/ext/  FlashAttention   v0                               done
 matmul/gemm_bf16/              BF16 GEMM (Triton)                                   in progress
 reduction/softmax/ext/         Softmax             v0                               done
+moe/topk_softmax/ext/          MoE top-k softmax   v0 warp-level, v1 16B vectorized load   done
 fused_kernel/RMSNorm/          RMSNorm                                              paused
 fused_kernel/LayerNorm/        LayerNorm                                            paused
 fused_kernel/fused_norm_residual/  fused add + RMSNorm                              paused
 fused_kernel/pageattention/    PagedAttention (decode, fp32, simplified cache)      paused
 
 reference/                     AI-generated reference kernels, for comparison only
-matmul/sgemm/sgemm.cu etc.     standalone study examples (credits below)
+
+standalone study examples (single .cu files, not part of the shared tests; credits below):
+elementwise/vec_add/vec_add.cu, reduction/softmax/softmax.cu, reduction/softmax_matrix/,
+matmul/sgemm/sgemm.cu (+ tools/test.sh), matmul/gemv/sgemv_k32.cu, fused_kernel/flashattention/flashattention.cu, transpose/
 ```
 
 "In progress" means the tests are ready and the kernel is being written. "Paused" means the tests and bindings are ready but the work is on hold for now (see ROADMAP.md).
@@ -75,6 +79,8 @@ Everything on the L4 in one go:
 bash tools/run_all_l4.sh            # output in results/L4/
 bash tools/run_all_l4.sh --no-ncu
 ```
+
+In `results/L4/`, the `ncu_*.txt` files without `_noclock` were captured before `--clock-control none` was added, so ncu locked the SM clock at about 800 MHz; their percentages are fine, their durations are not comparable with the benchmark.
 
 Profiling one version with ncu (`--clock-control none` keeps the normal clocks, so the timing matches the benchmark):
 

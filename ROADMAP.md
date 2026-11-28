@@ -29,7 +29,7 @@
 | 算子 | 目录 | 原因 |
 | --- | --- | --- |
 | Softmax v1+ | `reduction/softmax/ext/` | online softmax 已在 FlashAttention 里实现 |
-| RMSNorm / LayerNorm / fused add+RMSNorm | `fused_kernel/RMSNorm/` 等 | 优先级低；P1 简历收尾时补 |
-| PagedAttention / INT8 KV cache | `fused_kernel/pageattention/` | 属于 P2 项目，和 vLLM 一起做 |
+| RMSNorm / LayerNorm / fused add+RMSNorm | `fused_kernel/RMSNorm/ext/` 等 | 优先级低；P1 简历收尾时补 |
+| PagedAttention / INT8 KV cache | `fused_kernel/pageattention/ext/` | 属于 P2 项目，和 vLLM 一起做 |
 
 状态：✅ 完成　🚧 进行中　⬜ 未开始

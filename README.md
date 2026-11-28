@@ -34,10 +34,10 @@ fused_kernel/flashattention/ext/  FlashAttention   v0                           
 matmul/gemm_bf16/              BF16 GEMM (Triton)                                   in progress
 reduction/softmax/ext/         Softmax             v0                               done
 moe/topk_softmax/ext/          MoE top-k softmax   v0 warp-level, v1 16B vectorized load   done
-fused_kernel/RMSNorm/          RMSNorm                                              paused
-fused_kernel/LayerNorm/        LayerNorm                                            paused
-fused_kernel/fused_norm_residual/  fused add + RMSNorm                              paused
-fused_kernel/pageattention/    PagedAttention (decode, fp32, simplified cache)      paused
+fused_kernel/RMSNorm/ext/      RMSNorm                                              paused
+fused_kernel/LayerNorm/ext/    LayerNorm                                            paused
+fused_kernel/fused_norm_residual/ext/  fused add + RMSNorm                              paused
+fused_kernel/pageattention/ext/  PagedAttention (decode, fp32, simplified cache)      paused
 
 reference/                     AI-generated reference kernels, for comparison only
 

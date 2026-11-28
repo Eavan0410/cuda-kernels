@@ -34,10 +34,10 @@ fused_kernel/flashattention/ext/  FlashAttention   v0                           
 matmul/gemm_bf16/              BF16 GEMM（Triton）                                🚧
 reduction/softmax/ext/         Softmax             v0                             ✅
 moe/topk_softmax/ext/          MoE top-k softmax   v0 warp 级、v1 16B 向量化读      ✅
-fused_kernel/RMSNorm/          RMSNorm                                            ❄️
-fused_kernel/LayerNorm/        LayerNorm                                          ❄️
-fused_kernel/fused_norm_residual/  Add + RMSNorm 融合                             ❄️
-fused_kernel/pageattention/    PagedAttention（decode，fp32，简化 cache 布局）    ❄️
+fused_kernel/RMSNorm/ext/      RMSNorm                                            ❄️
+fused_kernel/LayerNorm/ext/    LayerNorm                                          ❄️
+fused_kernel/fused_norm_residual/ext/  Add + RMSNorm 融合                             ❄️
+fused_kernel/pageattention/ext/  PagedAttention（decode，fp32，简化 cache 布局）    ❄️
 
 reference/                     AI 生成的参考 kernel，只用于对照，不计入自己的实现
 

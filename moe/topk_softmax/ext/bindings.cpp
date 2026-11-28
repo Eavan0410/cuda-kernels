@@ -1,4 +1,4 @@
-// 边角料：weights, ids = topk_ext.topk_softmax(logits, k, renormalize, version)
+// weights, ids = topk_ext.topk_softmax(logits, k, renormalize, version)
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

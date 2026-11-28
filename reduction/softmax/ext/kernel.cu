@@ -11,7 +11,6 @@
 //   v1  warp shuffle 归约；N 小（≤1024）时改成一个 warp 一行
 //   v2  online softmax：一遍同时算 max 和 sum（扫描次数 3 → 2）
 //   v3  float4 向量化、一行缓存在寄存器里
-// 对照笔记：08 Chapter5 §3.1；09 Chapter6 §7.1 Safe Softmax、§7.2 Online Softmax
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/util/Exception.h>

@@ -31,22 +31,13 @@ elementwise/vec_add/ext/       Vector Add          v0, v1 (float4)              
 reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0-v3                            done
 matmul/sgemm/ext/              SGEMM               v0 naive, v1 tiling, v2 register blocking   done
 fused_kernel/flashattention/ext/  FlashAttention   v0                               done
-matmul/gemm_bf16/              BF16 GEMM (Triton)                                   in progress
-reduction/softmax/ext/         Softmax             v0                               done
-moe/topk_softmax/ext/          MoE top-k softmax   v0 warp-level, v1 16B vectorized load   done
-fused_kernel/RMSNorm/ext/      RMSNorm                                              paused
-fused_kernel/LayerNorm/ext/    LayerNorm                                            paused
-fused_kernel/fused_norm_residual/ext/  fused add + RMSNorm                              paused
-fused_kernel/pageattention/ext/  PagedAttention (decode, fp32, simplified cache)      paused
-
-reference/                     AI-generated reference kernels, for comparison only
+reduction/softmax/ext/         Softmax             v0                               done, not benchmarked yet
+moe/topk_softmax/ext/          MoE top-k softmax   v0 warp-level, v1 16B vectorized load   done, not benchmarked yet
 
 standalone study examples (single .cu files, not part of the shared tests; credits below):
 elementwise/vec_add/vec_add.cu, reduction/softmax/softmax.cu, reduction/softmax_matrix/,
 matmul/sgemm/sgemm.cu (+ tools/test.sh), matmul/gemv/sgemv_k32.cu, fused_kernel/flashattention/flashattention.cu, transpose/
 ```
-
-"In progress" means the tests are ready and the kernel is being written. "Paused" means the tests and bindings are ready but the work is on hold for now (see ROADMAP.md).
 
 ## Inside each `ext/`
 

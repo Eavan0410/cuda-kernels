@@ -31,22 +31,15 @@ elementwise/vec_add/ext/       Vector Add          v0、v1（float4）          
 reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0–v3                          ✅
 matmul/sgemm/ext/              SGEMM               v0 朴素、v1 tiling、v2 寄存器分块  ✅
 fused_kernel/flashattention/ext/  FlashAttention   v0                             ✅
-matmul/gemm_bf16/              BF16 GEMM（Triton）                                🚧
-reduction/softmax/ext/         Softmax             v0                             ✅
-moe/topk_softmax/ext/          MoE top-k softmax   v0 warp 级、v1 16B 向量化读      ✅
-fused_kernel/RMSNorm/ext/      RMSNorm                                            ❄️
-fused_kernel/LayerNorm/ext/    LayerNorm                                          ❄️
-fused_kernel/fused_norm_residual/ext/  Add + RMSNorm 融合                             ❄️
-fused_kernel/pageattention/ext/  PagedAttention（decode，fp32，简化 cache 布局）    ❄️
-
-reference/                     AI 生成的参考 kernel，只用于对照，不计入自己的实现
+reduction/softmax/ext/         Softmax             v0                             ✅（待测）
+moe/topk_softmax/ext/          MoE top-k softmax   v0 warp 级、v1 16B 向量化读      ✅（待测）
 
 学习用的独立示例（单个 .cu，不接共用测试；来源见文末）：
 elementwise/vec_add/vec_add.cu、reduction/softmax/softmax.cu、reduction/softmax_matrix/、
 matmul/sgemm/sgemm.cu（+ tools/test.sh）、matmul/gemv/sgemv_k32.cu、fused_kernel/flashattention/flashattention.cu、transpose/
 ```
 
-✅ 已完成　🚧 进行中（测试已就绪，kernel 待写）　❄️ 暂时冻结（测试和绑定已就绪，见 ROADMAP）
+✅ 已完成（待测 = 精度测试已通过，性能数据还没整理）
 
 ## 每个算子的 `ext/` 结构
 

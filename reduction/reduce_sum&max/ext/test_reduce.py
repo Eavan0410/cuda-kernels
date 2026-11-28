@@ -1,5 +1,5 @@
 """
-Reduce Sum / Max 的测试（边角料，多版本）。
+Reduce Sum / Max 的测试（多版本）。
 
 编译：python setup.py build_ext --inplace
 运行：python test_reduce.py              # 所有已实现版本：精度 + 性能对比表

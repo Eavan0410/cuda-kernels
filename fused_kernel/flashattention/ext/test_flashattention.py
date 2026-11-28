@@ -1,5 +1,5 @@
 """
-FlashAttention 前向的测试（边角料，多版本）。
+FlashAttention 前向的测试（多版本）。
 
 编译：python setup.py build_ext --inplace
 运行：python test_flashattention.py [--quick] [--version k]

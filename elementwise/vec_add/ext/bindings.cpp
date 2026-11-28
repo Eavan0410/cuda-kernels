@@ -1,4 +1,4 @@
-// 边角料：vec_add_ext.vec_add(a, b, version=0) → c = a + b
+// vec_add_ext.vec_add(a, b, version=0) → c = a + b
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

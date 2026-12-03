@@ -8,7 +8,7 @@ Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch
 
 Some kernels extend my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3). This is noted below and in each operator's `RESULTS.md`.
 
-Current focus is low precision and Tensor Cores (BF16 GEMM, BF16 FlashAttention, MoE routing, fused SwiGLU). See [ROADMAP.md](ROADMAP.md) for the plan and status.
+See [ROADMAP.md](ROADMAP.md) for planned work on low precision and Tensor Cores.
 
 ## Results (NVIDIA L4, fp32)
 
@@ -18,7 +18,7 @@ Current focus is low precision and Tensor Cores (BF16 GEMM, BF16 FlashAttention,
 | [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | **83.1%** of peak bandwidth | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 register blocking | **31.7%** of cuBLAS at 1024³, **65.1%** at K=32 | cuBLAS (TF32 off) |
-| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | online softmax, no S×S score matrix in memory; not tuned yet | PyTorch SDPA |
+| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | non-causal FP32 with online softmax, without storing the S×S score matrix | PyTorch SDPA |
 
 Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
 

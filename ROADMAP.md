@@ -17,7 +17,6 @@
 
 | 算子 | 说明 |
 | --- | --- |
-| BF16 GEMM（Triton） | 分块 + `tl.dot` + autotune，对照 cuBLAS |
 | WMMA BF16 GEMM | 用 Tensor Core 重写 GEMM |
 | CUDA FlashAttention v1 | 尚未实现。计划让多个 query 复用同一块 K/V |
 | SwiGLU 融合 | 一个 kernel 读 gate/up 写 out，`__nv_bfloat162` 向量化读写，`silu` 用 FP32 算 |

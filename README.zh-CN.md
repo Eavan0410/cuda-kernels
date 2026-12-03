@@ -8,7 +8,7 @@
 
 部分 kernel 基于 Columbia COMS 6998 High Performance Machine Learning 课程作业（HW3）扩展，已在下文和各算子的 `RESULTS.md` 中注明。
 
-当前正在补低精度 / Tensor Core 方向（BF16 GEMM、FlashAttention BF16、MoE 路由、SwiGLU 融合），计划和进度见 [ROADMAP.md](ROADMAP.md)。
+低精度和 Tensor Core 方向的计划见 [ROADMAP.md](ROADMAP.md)。
 
 ## 结果一览（NVIDIA L4，fp32）
 
@@ -18,7 +18,7 @@
 | [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **91.2%** | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | 带宽利用率 **83.1%** | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 寄存器分块 | 1024³ 达到 cuBLAS 的 **31.7%**，K=32 时 **65.1%** | cuBLAS（关闭 TF32） |
-| [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0 | online softmax，不物化 S×S 分数矩阵；性能待优化 | PyTorch SDPA |
+| [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0 | 非 causal FP32，使用 online softmax，不物化 S×S 分数矩阵 | PyTorch SDPA |
 
 带宽利用率 = 理论最小访存量 ÷ 耗时 ÷ 300 GB/s。计时方式：CUDA Event，warmup 10 次 + 计时 100 次取平均。
 

@@ -2,16 +2,19 @@
 
 主线：P1「高性能算子开发」—— 手写 CUDA 为主，补低精度 / Tensor Core 方向的算子。
 
-## 下一步
+## 开发中的算子
 
-| 算子 | 目录 | 说明 |
-| --- | --- | --- |
-| BF16 GEMM（Triton） | `matmul/gemm_bf16/` | 分块 + `tl.dot` + autotune；测试已就绪，kernel 在写 |
-| SwiGLU 融合（CUDA） | — | 一个 kernel 读 gate/up 写 out，`__nv_bfloat162` 向量化读写，`silu` 用 FP32 算 |
-| 小 M Router GEMM | — | token 很少时是读权重的访存瓶颈；每个 block 负责一段 N、走完整个 K，考虑 split-K（注意确定性） |
-| `moe_align_block_size` | `moe/` | 按专家计数 → 前缀和 → 重排，补齐到 BLOCK_M；和已有的 `topk_softmax` 接起来 |
-| WMMA BF16 GEMM | `matmul/` | 用 Tensor Core 重写 GEMM，对照 cuBLAS |
-| CUDA FlashAttention v1 | `fused_kernel/flashattention/ext/` | 多个 query 复用同一块 K/V，BF16 |
+| 算子 | 状态 |
+| --- | --- |
+| [LayerNorm](fused_kernel/LayerNorm/ext/) | CUDA kernel 尚未实现 |
+| [RMSNorm](fused_kernel/RMSNorm/ext/) | CUDA kernel 尚未实现 |
+| [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel 尚未实现 |
+| [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel 尚未实现 |
+| [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel 尚未实现 |
+| [Router GEMM](matmul/router_gemm/ext/) | CUDA kernel 尚未实现 |
+| [MoE Align](moe/moe_align/ext/) | CUDA kernel 尚未实现 |
+| [FP8 Quantization](quantization/fp8_quant/ext/) | CUDA kernel 尚未实现 |
+| [BF16 GEMM](matmul/gemm_bf16/) | 已有 Triton 调用封装和测试，kernel 尚未补完 |
 
 ## 已完成
 
@@ -28,11 +31,4 @@
 
 - Softmax v1（warp shuffle）和 v2（online softmax）已实现，待在 L4 上验证。
 
-## 暂停
-
-| 算子 | 目录 | 原因 |
-| --- | --- | --- |
-| RMSNorm / LayerNorm / fused add+RMSNorm | `fused_kernel/RMSNorm/ext/` 等 | 优先级低；P1 简历收尾时补 |
-| PagedAttention / INT8 KV cache | `fused_kernel/pageattention/ext/` | 属于 P2 项目，和 vLLM 一起做 |
-
-状态：✅ 完成　🚧 进行中　⬜ 未开始
+[独立矩阵转置练习](transpose/README.md)随 wip 保存。

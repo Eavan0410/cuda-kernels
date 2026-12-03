@@ -22,7 +22,13 @@
 
 ## L4 性能测试
 
-在仓库根目录按说明用 `nvcc` 编译后，运行 `./build-l4/transpose` 查看各版本的耗时。
+这是 wip 上的独立 CUDA 练习。从仓库根目录编译并运行，程序会校验转置结果并打印各版本耗时。
+
+```bash
+mkdir -p build-l4
+nvcc -O3 -arch=sm_89 transpose/transpose.cu -o build-l4/transpose
+./build-l4/transpose
+```
 
 ## 参考 
 1. [CUDA笔记-内存合并访问](https://zhuanlan.zhihu.com/p/641639133)

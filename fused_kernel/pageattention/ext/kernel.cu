@@ -1,6 +1,3 @@
-// PagedAttention（decode，FP32 基础版）—— kernel 由你自己写；bindings / setup / test 已备好。
-// 项目文档把 int8 PagedAttention 放在 P2（KV cache 量化）。这里先写 FP32 版，P2 在它上面改成 int8。
-//
 // 语义（和 test_pageattention.py 的参考实现一致）：
 //   对序列 s、query 头 h：
 //     kv_h  = h / (num_heads / num_kv_heads)          ← GQA：几个 query 头共用一个 kv 头

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在 L4 上一键：编译所有 CUDA ext → 跑所有测试 → ncu 抓 3 个代表性 kernel。
+# 在 L4 上：编译所有 CUDA ext → 跑所有测试 → 用 Nsight Compute 分析三个代表性 kernel。
 # 用法（仓库根目录，conda env hw 已激活）：
 #   bash tools/run_all_l4.sh            # 全部
 #   bash tools/run_all_l4.sh --no-ncu   # 跳过 ncu

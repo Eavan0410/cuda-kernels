@@ -227,4 +227,3 @@ n = 67108864，理论访存 268 MB（带宽 bound）
   reduce_max v2                    1087.1 us |    246.9 GB/s ( 82.3% of BW)
   reduce_max v3                    1038.7 us |    258.4 GB/s ( 86.1% of BW)
   torch.max                        1040.6 us |    258.0 GB/s ( 86.0% of BW)
-把这张表抄进 RESULTS.md（注明 GPU），每一版的提升就是简历和面试用的数据。

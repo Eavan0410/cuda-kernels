@@ -6,8 +6,6 @@ This branch contains six operators. Development kernels and standalone examples 
 
 Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch reference sets the accuracy bar, the host and kernel code is bound to PyTorch with pybind11, each kernel is improved over several versions, and performance is checked against both a Roofline estimate and Nsight Compute. All numbers were measured on an NVIDIA L4.
 
-Some kernels extend my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3). This is noted below and in each operator's `RESULTS.md`.
-
 See [ROADMAP.md](ROADMAP.md) for planned work on low precision and Tensor Cores.
 
 ## Results (NVIDIA L4, fp32)
@@ -77,5 +75,5 @@ sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v
 
 ## Credits
 
-- SGEMM v1/v2 and FlashAttention v0 are ported from my own Columbia COMS 6998 HPML HW3 (Part A matmul, Part C2 tiled attention), changed to raw-pointer / multi-head / fp32 interfaces and added to the shared tests.
+- SGEMM v1/v2 and FlashAttention v0 are adapted from earlier GPU programming coursework (Part A matmul, Part C2 tiled attention), changed to raw-pointer / multi-head / fp32 interfaces and added to the shared tests.
 - The L4 memory bandwidth of 300 GB/s comes from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).

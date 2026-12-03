@@ -39,11 +39,3 @@
 | Compute (SM) 吞吐 | 18.7% |
 | Issue Slots Busy / IPC | 9.1% / 0.36 |
 | 理论 / 实际占用率 | 83.3% / 82.2% |
-
-## 分析
-
-<!-- 用自己的话写 -->
-
-- 为什么 DRAM 几乎没用到，L1 却跑满了：
-- 为什么 IPC 只有 0.36（提示：线程 0 串行求 max / sum，其余线程在等）：
-- v1 打算怎么改（每个 block 多个 query、K/V 放 shared memory 复用、warp 并行归约）：

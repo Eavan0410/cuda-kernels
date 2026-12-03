@@ -6,8 +6,6 @@
 
 手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
 
-部分 kernel 基于 Columbia COMS 6998 High Performance Machine Learning 课程作业（HW3）扩展，已在下文和各算子的 `RESULTS.md` 中注明。
-
 低精度和 Tensor Core 方向的计划见 [ROADMAP.md](ROADMAP.md)。
 
 ## 结果一览（NVIDIA L4，fp32）
@@ -77,5 +75,5 @@ sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v
 
 ## 来源与致谢
 
-- SGEMM v1、v2 和 FlashAttention v0 移植自本人的 Columbia COMS 6998 HPML 课程作业 HW3（Part A matmul、Part C2 tiled attention），在此基础上改成裸指针 / 多头 / fp32 接口并纳入统一测试。
+- SGEMM v1、v2 和 FlashAttention v0 改编自早期 GPU 编程课程实现（Part A matmul、Part C2 tiled attention），在此基础上改成裸指针 / 多头 / fp32 接口并纳入统一测试。
 - L4 显存带宽 300 GB/s 取自 [NVIDIA Ada GPU 架构白皮书](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf)。

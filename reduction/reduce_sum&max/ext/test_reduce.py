@@ -113,7 +113,6 @@ def perf():
         for v in selected(op):
             report(f"reduce_{op} v{v}", benchmark(OPS[op], x, v), bytes_moved)
         report(f"torch.{op}", benchmark(torch_fn, x), bytes_moved)
-    print("把这张表抄进 RESULTS.md（注明 GPU），每一版的提升就是简历和面试用的数据。")
 
 
 if __name__ == "__main__":

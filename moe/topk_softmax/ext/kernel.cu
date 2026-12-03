@@ -106,7 +106,7 @@ __global__ void topk_softmax_v0(const Tin *logits, float *weights, int *ids,
             }
         }
 
-        // 2c. 划掉冠军（逐个 i 比较，避免运行时下标）
+        // 2c. 屏蔽本轮选中的专家（逐个 i 比较，避免运行时下标）
 #pragma unroll
         for (int i = 0; i < TOPK_MAX_VPT; ++i)
             if (best_e == i * WARP + lane)
@@ -224,7 +224,7 @@ __global__ void topk_softmax_v1(const Tin *logits, float *weights, int *ids,
             }
         }
 
-        // 2c. 划掉冠军（逐个 i 比较，避免运行时下标）
+        // 2c. 屏蔽本轮选中的专家（逐个 i 比较，避免运行时下标）
 #pragma unroll
         for (int i = 0; i < TOPK_MAX_VPT; ++i)
             if (best_e == v1_expert<Tin>(i, lane))

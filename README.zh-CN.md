@@ -32,7 +32,7 @@ reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0–v3                      
 matmul/sgemm/ext/              SGEMM               v0 朴素、v1 tiling、v2 寄存器分块  ✅
 fused_kernel/flashattention/ext/  FlashAttention   v0                             ✅
 matmul/gemm_bf16/              BF16 GEMM（Triton）                                🚧
-reduction/softmax/ext/         Softmax             v0                             ✅
+reduction/softmax/ext/         Softmax             v0 共享内存归约、v1 warp shuffle、v2 online softmax
 moe/topk_softmax/ext/          MoE top-k softmax   v0 warp 级、v1 16B 向量化读      ✅
 fused_kernel/RMSNorm/ext/      RMSNorm                                            ❄️
 fused_kernel/LayerNorm/ext/    LayerNorm                                          ❄️

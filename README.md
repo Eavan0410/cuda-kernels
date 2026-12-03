@@ -32,7 +32,7 @@ reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0-v3                        
 matmul/sgemm/ext/              SGEMM               v0 naive, v1 tiling, v2 register blocking   done
 fused_kernel/flashattention/ext/  FlashAttention   v0                               done
 matmul/gemm_bf16/              BF16 GEMM (Triton)                                   in progress
-reduction/softmax/ext/         Softmax             v0                               done
+reduction/softmax/ext/         Softmax             v0 shared-memory reduction, v1 warp shuffle, v2 online softmax
 moe/topk_softmax/ext/          MoE top-k softmax   v0 warp-level, v1 16B vectorized load   done
 fused_kernel/RMSNorm/ext/      RMSNorm                                              paused
 fused_kernel/LayerNorm/ext/    LayerNorm                                            paused

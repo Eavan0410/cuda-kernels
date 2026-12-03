@@ -16,7 +16,7 @@ Current focus is low precision and Tensor Cores (BF16 GEMM, BF16 FlashAttention,
 | [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | **83.1%** of peak bandwidth | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 register blocking | **31.7%** of cuBLAS at 1024³, **65.1%** at K=32 | cuBLAS (TF32 off) |
-| [FlashAttention forward](fused_kernel/flashattention/ext/RESULTS.md) | v0 | online softmax, no S×S score matrix in memory; not tuned yet | PyTorch SDPA |
+| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | online softmax, no S×S score matrix in memory; not tuned yet | PyTorch SDPA |
 
 Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
 
@@ -30,13 +30,9 @@ tools/ncu_one.py               runs one version of one operator, for ncu
 elementwise/vec_add/ext/       Vector Add          v0, v1 (float4)                  done
 reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0-v3                            done
 matmul/sgemm/ext/              SGEMM               v0 naive, v1 tiling, v2 register blocking   done
-fused_kernel/flashattention/ext/  FlashAttention   v0                               done
-reduction/softmax/ext/         Softmax             v0                               done, not benchmarked yet
+fused_kernel/flashattention/ext/  FlashAttention   v0, v1 pending implementation
+reduction/softmax/ext/         Softmax             v0–v2 (v1/v2 pending L4 validation)
 moe/topk_softmax/ext/          MoE top-k softmax   v0 warp-level, v1 16B vectorized load   done, not benchmarked yet
-
-standalone study examples (single .cu files, not part of the shared tests; credits below):
-elementwise/vec_add/vec_add.cu,
-matmul/gemv/sgemv_k32.cu, fused_kernel/flashattention/flashattention.cu, transpose/
 ```
 
 ## Inside each `ext/`
@@ -84,5 +80,4 @@ sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v
 ## Credits
 
 - SGEMM v1/v2 and FlashAttention v0 are ported from my own Columbia COMS 6998 HPML HW3 (Part A matmul, Part C2 tiled attention), changed to raw-pointer / multi-head / fp32 interfaces and added to the shared tests.
-- `matmul/gemv/sgemv_k32.cu` follows [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu).
 - The L4 memory bandwidth of 300 GB/s comes from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).

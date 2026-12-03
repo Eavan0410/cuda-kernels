@@ -8,7 +8,7 @@ Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch
 
 Some kernels extend my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3). This is noted below and in each operator's `RESULTS.md`.
 
-Current focus is low precision and Tensor Cores (BF16 GEMM, BF16 FlashAttention, MoE routing, fused SwiGLU). See [ROADMAP.md](ROADMAP.md) for the plan and status.
+See [ROADMAP.md](ROADMAP.md) for planned work on low precision and Tensor Cores.
 
 ## Results (NVIDIA L4, fp32)
 
@@ -18,7 +18,7 @@ Current focus is low precision and Tensor Cores (BF16 GEMM, BF16 FlashAttention,
 | [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | **83.1%** of peak bandwidth | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 register blocking | **31.7%** of cuBLAS at 1024³, **65.1%** at K=32 | cuBLAS (TF32 off) |
-| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | online softmax, no S×S score matrix in memory; not tuned yet | PyTorch SDPA |
+| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | non-causal FP32 with online softmax, without storing the S×S score matrix | PyTorch SDPA |
 
 Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
 
@@ -45,13 +45,10 @@ Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUD
 | [Router GEMM](matmul/router_gemm/ext/) | CUDA kernel unimplemented |
 | [MoE Align](moe/moe_align/ext/) | CUDA kernel unimplemented |
 | [FP8 Quantization](quantization/fp8_quant/ext/) | CUDA kernel unimplemented |
-| [BF16 GEMM](matmul/gemm_bf16/) | Triton wrapper and tests available; kernel incomplete |
 
-## Standalone examples and references
+## Standalone example
 
 - [Transpose](transpose/README.md) has its own build and run commands.
-- Other standalone examples include [vec_add](elementwise/vec_add/vec_add.cu), [flashattention](fused_kernel/flashattention/flashattention.cu), [sgemv_k32](matmul/gemv/sgemv_k32.cu).
-- [reference/](reference/) contains implementations for comparison.
 
 ## Inside each `ext/`
 
@@ -78,7 +75,7 @@ python test_sgemm.py --version 2   # v2 only
 
 The reduce folder name contains `&`, so quote it: `cd "reduction/reduce_sum&max/ext"`.
 
-The L4 runner covers the six shared CUDA operators and also attempts the unfinished Triton BF16 GEMM test.
+The L4 runner builds and tests the six shared CUDA operators.
 
 ```bash
 bash tools/run_all_l4.sh            # output in results/L4/
@@ -98,5 +95,4 @@ sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v
 ## Credits
 
 - SGEMM v1/v2 and FlashAttention v0 are ported from my own Columbia COMS 6998 HPML HW3 (Part A matmul, Part C2 tiled attention), changed to raw-pointer / multi-head / fp32 interfaces and added to the shared tests.
-- `matmul/gemv/sgemv_k32.cu` follows [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu).
 - The L4 memory bandwidth of 300 GB/s comes from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).

@@ -14,7 +14,6 @@
 | [Router GEMM](matmul/router_gemm/ext/) | CUDA kernel 尚未实现 |
 | [MoE Align](moe/moe_align/ext/) | CUDA kernel 尚未实现 |
 | [FP8 Quantization](quantization/fp8_quant/ext/) | CUDA kernel 尚未实现 |
-| [BF16 GEMM](matmul/gemm_bf16/) | 已有 Triton 调用封装和测试，kernel 尚未补完 |
 
 ## 已完成
 

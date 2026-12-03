@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在 L4 上一键：编译所有 CUDA ext → 跑所有测试（含 Triton）→ ncu 抓 3 个代表性 kernel。
+# 在 L4 上一键：编译所有 CUDA ext → 跑六组算子的测试→ ncu 抓 3 个代表性 kernel。
 # 用法（仓库根目录，conda env hw 已激活）：
 #   bash tools/run_all_l4.sh            # 全部
 #   bash tools/run_all_l4.sh --no-ncu   # 跳过 ncu
@@ -10,7 +10,7 @@ OUT="$ROOT/results/L4"
 mkdir -p "$OUT"
 cd "$ROOT"
 
-# 名字|目录|测试脚本|是否需要 setup.py 编译（CUDA ext = yes，Triton = no）
+# 名字|目录|测试脚本|是否需要 setup.py 编译（yes / no）
 EXTS=(
   "vec_add|elementwise/vec_add/ext|test_vec_add.py|yes"
   "reduce|reduction/reduce_sum&max/ext|test_reduce.py|yes"
@@ -18,7 +18,6 @@ EXTS=(
   "flash_attn|fused_kernel/flashattention/ext|test_flashattention.py|yes"
   "softmax|reduction/softmax/ext|test_softmax.py|yes"
   "topk_softmax|moe/topk_softmax/ext|test_topk_softmax.py|yes"
-  "gemm_bf16|matmul/gemm_bf16|test_gemm_bf16.py|no"
 )
 
 nvidia-smi --query-gpu=name,driver_version,clocks.max.sm,clocks.max.mem --format=csv | tee "$OUT/gpu_info.txt"

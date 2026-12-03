@@ -8,7 +8,7 @@
 
 部分 kernel 基于 Columbia COMS 6998 High Performance Machine Learning 课程作业（HW3）扩展，已在下文和各算子的 `RESULTS.md` 中注明。
 
-当前正在补低精度 / Tensor Core 方向（BF16 GEMM、FlashAttention BF16、MoE 路由、SwiGLU 融合），计划和进度见 [ROADMAP.md](ROADMAP.md)。
+低精度和 Tensor Core 方向的计划见 [ROADMAP.md](ROADMAP.md)。
 
 ## 结果一览（NVIDIA L4，fp32）
 
@@ -18,7 +18,7 @@
 | [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **91.2%** | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | 带宽利用率 **83.1%** | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 寄存器分块 | 1024³ 达到 cuBLAS 的 **31.7%**，K=32 时 **65.1%** | cuBLAS（关闭 TF32） |
-| [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0 | online softmax，不物化 S×S 分数矩阵；性能待优化 | PyTorch SDPA |
+| [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0 | 非 causal FP32，使用 online softmax，不物化 S×S 分数矩阵 | PyTorch SDPA |
 
 带宽利用率 = 理论最小访存量 ÷ 耗时 ÷ 300 GB/s。计时方式：CUDA Event，warmup 10 次 + 计时 100 次取平均。
 
@@ -45,13 +45,10 @@
 | [Router GEMM](matmul/router_gemm/ext/) | CUDA kernel 尚未实现 |
 | [MoE Align](moe/moe_align/ext/) | CUDA kernel 尚未实现 |
 | [FP8 Quantization](quantization/fp8_quant/ext/) | CUDA kernel 尚未实现 |
-| [BF16 GEMM](matmul/gemm_bf16/) | 已有 Triton 调用封装和测试，kernel 尚未补完 |
 
-## 独立练习与参考
+## 独立练习
 
 - [矩阵转置](transpose/README.md) 有独立的编译和运行说明。
-- 其他独立示例包括 [vec_add](elementwise/vec_add/vec_add.cu), [flashattention](fused_kernel/flashattention/flashattention.cu), [sgemv_k32](matmul/gemv/sgemv_k32.cu)。
-- [reference/](reference/) 存放用于对照的参考实现。
 
 ## 每个算子的 `ext/` 结构
 
@@ -78,7 +75,7 @@ python test_sgemm.py --version 2   # 只测 v2
 
 目录名里有 `&`，进入 reduce 目录时要加引号：`cd "reduction/reduce_sum&max/ext"`。
 
-L4 脚本覆盖六组 CUDA 算子，也会尝试运行尚未补完的 Triton BF16 GEMM 测试。
+L4 脚本编译并测试六组 CUDA 算子。
 
 ```bash
 bash tools/run_all_l4.sh            # 结果写到 results/L4/
@@ -98,5 +95,4 @@ sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v
 ## 来源与致谢
 
 - SGEMM v1、v2 和 FlashAttention v0 移植自本人的 Columbia COMS 6998 HPML 课程作业 HW3（Part A matmul、Part C2 tiled attention），在此基础上改成裸指针 / 多头 / fp32 接口并纳入统一测试。
-- `matmul/gemv/sgemv_k32.cu` 参考了 [How to Optimize in GPU](https://github.com/Liu-xiandong/How_to_optimize_in_GPU/blob/master/sgemv/Sgemv_v0.cu)。
 - L4 显存带宽 300 GB/s 取自 [NVIDIA Ada GPU 架构白皮书](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf)。

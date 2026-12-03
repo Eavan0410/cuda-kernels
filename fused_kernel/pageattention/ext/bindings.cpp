@@ -1,4 +1,4 @@
-// 边角料：pageattention_ext.paged_attention(query, key_cache, value_cache, block_tables, seq_lens, scale=None)
+// Python 接口：pageattention_ext.paged_attention(query, key_cache, value_cache, block_tables, seq_lens, scale=None)
 //   decode 阶段的 PagedAttention：每个序列只有 1 个新 query token，去读它分散在各个物理块里的 KV cache。
 //
 //   query:        [num_seqs, num_heads, head_size]                          fp32

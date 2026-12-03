@@ -6,14 +6,12 @@
 //     q     = e4m3fn(clamp(x / scale, -448, 448))   （四舍五入到最近，超出范围饱和，不产生 NaN）
 //     scales[m][g] = scale                          （反量化：x ≈ q * scale）
 //   G = K 时退化成按 token 量化
-// 要不要用这个 kernel 取决于赛题接口：如果 MoE 题给的就是 FP8 + scale，这一步可以省掉
+// 若输入已包含 FP8 数据及对应的 scale，可跳过量化。
 //
 // 迭代路线：
 //   v0  一个 warp 负责一组：每个 lane 读 G/32 个数 → warp 归约求 amax → 算 scale → 量化写回
 //   v1  uint4 一次读 8 个 bf16；G = 128 时 16 个 lane 一组，一个 warp 同时做 2 组（宽度 16 的 shuffle）
 //       写回用 __nv_cvt_float2_to_fp8x2 两个一起转
-// 对照笔记：16 量化与KV Cache INT8实战 §2（量化公式）、§3（粒度）、§5.5（FP8 与 INT8 的网格）；
-//           08 Chapter5 §3.3.6.3；06 CUDA编程基础 §D.2.4
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/util/Exception.h>

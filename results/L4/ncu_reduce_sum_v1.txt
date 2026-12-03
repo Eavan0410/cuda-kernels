@@ -1,4 +1,4 @@
-==PROF== Connected to process 8563 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
+==PROF== Connected to process 8563 (/home/<redacted>/miniforge3/envs/hw/bin/python3.11)
 ==PROF== Profiling "reduce_sum_v1": 0%....50%....100% - 10 passes
 ==PROF== Disconnected from process 8563
 [8563] python3.11@127.0.0.1

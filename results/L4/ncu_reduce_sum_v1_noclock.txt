@@ -1,5 +1,5 @@
 ==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
-==PROF== Connected to process 8753 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
+==PROF== Connected to process 8753 (/home/<redacted>/miniforge3/envs/hw/bin/python3.11)
 ==PROF== Profiling "reduce_sum_v1": 0%....50%....100% - 8 passes
 ==PROF== Disconnected from process 8753
 [8753] python3.11@127.0.0.1

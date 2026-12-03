@@ -18,7 +18,6 @@
 //   v1  每个 warp 负责一个物理块里的若干 token，warp shuffle 做点积归约
 //   v2  float4 读 K/V；GQA 时让共用一个 kv 头的 query 头放进同一个 block，复用读进来的 K/V
 //   v3  长序列：按 token 维度切分到多个 block（split-K / vLLM 的 v2 版本），再合并
-// 对照笔记：13 nano-vllm §3.5 slot_mapping、§5.1 缓存写入；12 Chapter3_4 PagedAttention；16 量化 §5
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/util/Exception.h>
@@ -38,7 +37,7 @@ __global__ void paged_attention_kernel(float *out, const float *query,
     //   float *s_logits = s_q + head_size;      // max_seq_len：每个 token 的 logit / 概率
     //   float *s_red    = s_logits + max_seq_len;  // 32：归约用的临时空间
 
-    // TODO: 你的实现
+    // TODO: 实现前向计算。
 }
 
 // ---------------- host 端发射 ----------------

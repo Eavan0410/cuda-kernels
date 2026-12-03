@@ -1,5 +1,5 @@
 """
-RMSNorm 的测试（边角料）。
+RMSNorm 的测试。
 
 编译：python setup.py build_ext --inplace
 运行：python test_rmsnorm.py [--quick]

@@ -1,4 +1,4 @@
-==PROF== Connected to process 8669 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
+==PROF== Connected to process 8669 (/home/<redacted>/miniforge3/envs/hw/bin/python3.11)
 ==PROF== Profiling "flash_attn_v0": 0%....50%....100% - 10 passes
 ==PROF== Disconnected from process 8669
 [8669] python3.11@127.0.0.1

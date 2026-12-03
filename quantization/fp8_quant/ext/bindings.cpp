@@ -1,4 +1,4 @@
-// 边角料：q, scales = fp8_quant_ext.per_token_group_quant(x, group_size, version)
+// Python 接口：q, scales = fp8_quant_ext.per_token_group_quant(x, group_size, version)
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

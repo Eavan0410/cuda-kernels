@@ -1,5 +1,5 @@
 """
-Vector Add 的测试（边角料，多版本）。
+Vector Add 的测试（多版本）。
 
 编译：python setup.py build_ext --inplace
 运行：python test_vec_add.py [--quick] [--version k]

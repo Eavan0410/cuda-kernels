@@ -10,7 +10,6 @@
 //   v1  warp shuffle 归约；N 小时一个 warp 一行
 //   v2  float4 向量化读写（注意尾部）
 //   v3  一行缓存在寄存器里，x 只从显存读一次
-// 对照笔记：02 前置基础 §1.5；24 Chapter11 §4.2
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include "kernel.h"

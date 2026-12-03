@@ -1,4 +1,4 @@
-// 边角料：out = swiglu_ext.silu_and_mul(x, version)   # x: [M, 2D] = [gate | up]
+// Python 接口：out = swiglu_ext.silu_and_mul(x, version)   # x: [M, 2D] = [gate | up]
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

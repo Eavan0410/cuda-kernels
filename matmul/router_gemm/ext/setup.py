@@ -17,7 +17,7 @@ setup(
                     "-lineinfo",  # 让 ncu 能把瓶颈对应到源码行
                     "-gencode=arch=compute_86,code=sm_86",  # 3060
                     "-gencode=arch=compute_89,code=sm_89",  # L4 / 4090
-                    "-gencode=arch=compute_90a,code=sm_90a",  # H20 / H100（比赛评测卡）
+                    "-gencode=arch=compute_90a,code=sm_90a",  # H20 / H100
                 ],
             },
         ),

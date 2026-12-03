@@ -1,5 +1,5 @@
 """
-所有 ext/ 测试共用的小工具（边角料，不用改）：
+CUDA 扩展使用的共用基准测试与精度校验工具。
   - GPU 峰值表：自动识别 3060 / 40·50 系 / L4 / H20 / H100 / H200 / B200，算带宽利用率、算力利用率
   - benchmark：warmup + CUDA Event 计时（热缓存、取平均）
   - benchmark_cold：每次清 L2、取中位数（冷缓存口径）
@@ -18,7 +18,7 @@ import sys
 import torch
 
 # 官方规格（FP32 指 CUDA Core 标量算力，不含 Tensor Core）。
-# 3060 Laptop 的算力随功耗墙 (TGP) 变化很大，表里的值需要自己核实。
+# 3060 Laptop 的算力随功耗上限 (TGP) 变化很大，表中数值应按设备的 TGP 验证。
 # 也可以用环境变量覆盖：PEAK_BW_GBPS=300 PEAK_FP32_TFLOPS=30.3 python test_xxx.py
 _PEAKS = [
     # (名字匹配, 显示名, 带宽 GB/s, FP32 TFLOPS, BF16 Tensor Core TFLOPS, FP8 Tensor Core TFLOPS)

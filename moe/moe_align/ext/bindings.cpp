@@ -1,7 +1,6 @@
-// 边角料：
 //   sorted_ids, expert_ids, num_post = moe_align_ext.moe_align_block_size(topk_ids, num_experts, block_size, version)
 //   moe_align_ext.moe_align_block_size_out(topk_ids, num_experts, block_size, sorted_ids, expert_ids, num_post, version)
-//     ↑ 写进调用方给的 buffer（比赛接口一般是预分配输出），测试用它检查「每个位置都写到」
+//     ↑ 结果写入调用方预分配的缓冲区，测试验证输出覆盖范围
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

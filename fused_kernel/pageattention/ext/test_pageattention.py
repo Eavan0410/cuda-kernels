@@ -1,5 +1,5 @@
 """
-PagedAttention（decode，FP32，简化 cache 布局）的测试（边角料）。
+PagedAttention（decode，FP32，简化 cache 布局）的测试。
 
 编译：python setup.py build_ext --inplace
 运行：python test_pageattention.py [--quick]
@@ -140,7 +140,7 @@ def perf():
         bytes_moved = (2 * num_seqs * L * KVH * D + 2 * num_seqs * H * D) * 4
         flops = 4.0 * num_seqs * H * L * D
         print(f"[num_seqs={num_seqs} L={L} H={H} KVH={KVH} D={D} block_size={bs}]")
-        report("paged_attention (你的)", benchmark(ext.paged_attention, q, kc, vc, bt, sl), bytes_moved, flops)
+        report("paged_attention", benchmark(ext.paged_attention, q, kc, vc, bt, sl), bytes_moved, flops)
         report("gather + SDPA (PyTorch)",
                benchmark(lambda: torch_gather_sdpa(q, kc, vc, bt, L, bs, H // KVH)), bytes_moved, flops)
 

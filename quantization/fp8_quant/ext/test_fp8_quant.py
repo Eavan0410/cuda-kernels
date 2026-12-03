@@ -1,5 +1,5 @@
 """
-BF16 → FP8（e4m3fn）按 token 分组动态量化的测试（边角料，多版本）。
+BF16 → FP8（e4m3fn）按 token 分组动态量化的测试（多版本）。
 需要 torch ≥ 2.1（有 torch.float8_e4m3fn）。
 
 编译：python setup.py build_ext --inplace

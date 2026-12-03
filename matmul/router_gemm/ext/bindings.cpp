@@ -1,4 +1,4 @@
-// 边角料：out = router_gemm_ext.router_gemm(x, w, version)   # out = x @ w.T，fp32
+// Python 接口：out = router_gemm_ext.router_gemm(x, w, version)   # out = x @ w.T，fp32
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

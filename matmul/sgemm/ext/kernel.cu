@@ -1,5 +1,4 @@
 // SGEMM（FP32 矩阵乘）：C[M,N] = A[M,K] @ B[K,N]，全部行优先，A[i][k] 在 A[i * K + k]
-// 以下迭代版本来自Columbia University COMS6998 High Performance Machine Learning的Homework3
 //
 // 版本：
 //   v0  朴素版：一个线程算一个 C 元素，直接读全局内存

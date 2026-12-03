@@ -6,7 +6,6 @@
 //       每个 block 负责一个头里的一个 query 行，K/V 按 64 一块流式读入，online softmax。
 //       只支持非 causal；causal 会报 "unsupported"，测试记为 SKIP。
 //   v1  （之后）每个 block 负责 BR 个 query，K/V tile 读进 shared memory 后被这 BR 行复用；支持 causal
-// HW3 原代码：HPML 仓库 HW Answer/HW3/HPML_HW3_starter/src/partc/c2_tiled.cu
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/util/Exception.h>

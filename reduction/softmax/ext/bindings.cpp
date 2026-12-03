@@ -1,4 +1,4 @@
-// 边角料：softmax_ext.softmax(x)，沿最后一维做 softmax
+// Python 接口：softmax_ext.softmax(x)，沿最后一维做 softmax
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

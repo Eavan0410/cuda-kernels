@@ -1,4 +1,4 @@
-==PROF== Connected to process 8616 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
+==PROF== Connected to process 8616 (/home/<redacted>/miniforge3/envs/hw/bin/python3.11)
 ==PROF== Profiling "sgemm_v2": 0%....50%....100% - 10 passes
 ==PROF== Disconnected from process 8616
 [8616] python3.11@127.0.0.1

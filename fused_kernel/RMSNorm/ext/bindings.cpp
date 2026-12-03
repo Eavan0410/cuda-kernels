@@ -1,4 +1,4 @@
-// 边角料：rmsnorm_ext.rms_norm(x, weight, eps=1e-6)，沿最后一维归一化（LLaMA / Qwen 用的 norm）
+// Python 接口：rmsnorm_ext.rms_norm(x, weight, eps=1e-6)，沿最后一维归一化（LLaMA / Qwen 用的 norm）
 #include <torch/extension.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>

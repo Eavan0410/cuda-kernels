@@ -1,5 +1,5 @@
 """
-moe_align_block_size 的测试（边角料，多版本）。
+moe_align_block_size 的测试（多版本）。
 
 编译：python setup.py build_ext --inplace
 运行：python test_moe_align.py [--quick] [--version k]

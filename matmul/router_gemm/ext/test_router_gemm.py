@@ -1,5 +1,5 @@
 """
-小 M Router GEMM 的测试（边角料，多版本）。
+小 M Router GEMM 的测试（多版本）。
 
 编译：python setup.py build_ext --inplace
 运行：python test_router_gemm.py [--quick] [--version k]

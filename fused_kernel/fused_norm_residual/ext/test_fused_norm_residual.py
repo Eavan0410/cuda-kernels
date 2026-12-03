@@ -1,5 +1,5 @@
 """
-Fused Residual Add + RMSNorm 的测试（边角料）。
+Fused Residual Add + RMSNorm 的测试。
 
 编译：python setup.py build_ext --inplace
 运行：python test_fused_norm_residual.py [--quick]
@@ -66,7 +66,7 @@ def perf():
         # 融合后的理想访存：读 x、读 residual、写 out、写 residual_out、读 weight
         bytes_moved = (4 * M * N + N) * 4
         print(f"[M={M}, N={N}]  (GB/s 都按融合后的理想访存量算)")
-        report("fused_add_rmsnorm (你的)", benchmark(ext.fused_add_rmsnorm, x, r, w), bytes_moved)
+        report("fused_add_rmsnorm", benchmark(ext.fused_add_rmsnorm, x, r, w), bytes_moved)
         report("PyTorch 不融合写法", benchmark(torch_unfused_fp32, x, r, w), bytes_moved)
 
 

@@ -9,13 +9,12 @@
 //      sorted_ids[num_post : max_padded]         = numel
 //   5. expert_ids[b] = 第 b 块属于哪个专家（b < num_post / BM），其余块 = -1
 //   输出是 torch.empty 分配的：每个位置都必须由 kernel 写到（测试会先填垃圾值）
-//   计数器同理：要在 kernel 里自己清零，不能指望 host 端 memset（memset 也算评测时间）
+//   计数器由 kernel 初始化，发射前无需单独调用 memset
 //
 // 迭代路线：
 //   v0  一个 block：shared memory 直方图（atomicAdd）→ 前缀和 → 写 expert_ids / 哨兵 → 按游标散射
 //       同一专家内部的顺序由 atomic 决定，不固定（测试对 v0 只比较集合）
 //   v1  同一专家内按槽位编号从小到大（顺序确定，方便批不变）；numel 很大时多 block 计数
-// 对照笔记：15 混合精度与MoE §B.1、§B.3；06 CUDA编程基础 §B.2、§D.4（原子操作）、§D.4.4
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/util/Exception.h>

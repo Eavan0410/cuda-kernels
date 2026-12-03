@@ -23,7 +23,7 @@
 | v2 | 在 v1 基础上改成 grid-stride：block 数固定，每个线程先在寄存器里串行累加多个元素 | 256 线程/block，58 × 6 = 348 个 block |
 | v3 | 在 v2 基础上用 `float4` 一次读 4 个数，尾部 `n % 4` 个元素单独处理 | 同 v2 |
 
-max 的结构和 sum 相同；跨 block 合并用自己写的 `atomicMaxFloat`（`atomicCAS` 循环），因为 CUDA 没有 float 版 `atomicMax`。
+max 的结构和 sum 相同；跨 block 合并用 `atomicMaxFloat`（`atomicCAS` 循环），因为 CUDA 没有 float 版 `atomicMax`。
 
 ## 结果
 
@@ -47,16 +47,6 @@ max 的结构和 sum 相同；跨 block 合并用自己写的 `atomicMaxFloat`�
 | v3 | 1038.7 | 258.4 | 86.1% | +5% |
 | torch.max | 1040.6 | 258.0 | 86.0% | |
 
-## 分析
-
-<!-- 下面几条用自己的话写，面试时要能讲出来 -->
-
-- 为什么是带宽 bound：
-- v0 → v1 为什么提升最大：
-- v2 为什么反而变慢：
-- v3 为什么又涨回来：
-- 为什么 max v0 比 sum v0 快：
-
 ## ncu 对照（v1，2026-11-25）
 
 第一次用的是 ncu 默认的 `--clock-control base`：SM 被锁在约 795 MHz（L4 最高 2040 MHz），所以耗时和带宽都和正常运行对不上。
@@ -67,12 +57,12 @@ max 的结构和 sum 相同；跨 block 合并用自己写的 `atomicMaxFloat`�
 | DRAM 带宽 | 270.7 GB/s（90.2%） | 186 GB/s（DRAM 62.1%） | **293.1 GB/s（DRAM 97.8%）** |
 | 其他 | | Compute (SM) 77.3%，Achieved Occupancy 73.5%，L2 命中率 3.1% | SM 2.04 GHz，Compute (SM) 50.5%，L2 命中率 3.2% |
 
-锁频后 SM 发读请求的速度跟不上显存，ncu 显示计算和访存"均衡"；不锁频后耗时和 benchmark 一致（983.7 vs 991.7 us），DRAM 吞吐 97.8%，确认是带宽 bound 且基本到顶。
+锁频后 SM 发读请求的速度跟不上显存，ncu 显示计算和访存"均衡"；不锁频后耗时和 benchmark 一致（983.7 vs 991.7 us），DRAM 吞吐 97.8%，确认是带宽 bound 且接近设备峰值。
 
 手算 90% 和 ncu 97.8% 的差别：手算用的是「有效字节数 268 MB ÷ 耗时」；ncu 统计的是 DRAM 实际搬运量，
 293.1 GB/s × 983.7 us ≈ 288 MB，比理论最小值多约 7%（DRAM 实际传输的额外开销），所以 ncu 的百分比更高。
 
-## 可以继续试的方向（可选）
+## 后续优化方向
 
 - v2 的 block 倍数从 6 改为 16 / 32
 - v2 循环加 `#pragma unroll` 或用多个累加器

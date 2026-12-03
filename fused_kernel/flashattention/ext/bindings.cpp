@@ -1,4 +1,4 @@
-// 边角料：flashattention_ext.flash_attn_fwd(q, k, v, causal=False, scale=None) → o
+// Python 接口：flashattention_ext.flash_attn_fwd(q, k, v, causal=False, scale=None) → o
 //   q, k, v, o: [B, H, S, D]，FP32，连续。只做前向，q 和 k/v 的序列长度相同。
 //   scale 默认 1/sqrt(D)。v0 限制 D <= 128。
 #include <torch/extension.h>

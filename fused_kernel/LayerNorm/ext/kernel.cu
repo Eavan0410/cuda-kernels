@@ -13,7 +13,6 @@
 //   v3  一行缓存在寄存器里只读一次显存；Welford 单遍求 mean/var
 //   坑：用 E[x^2] - E[x]^2 单遍公式在 x 均值很大时会"大数相减"丢精度，
 //       测试里专门有一个 mean≈1000 的用例会抓这个 bug
-// 对照笔记：08 Chapter5 §3.2；24 Chapter11 §4.1；05 Chapter7 §1.3
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include "kernel.h"
@@ -21,7 +20,7 @@
 __global__ void layernorm_kernel(const float *x, const float *weight, const float *bias,
                                  float *out, int M, int N, float eps)
 {
-    // TODO: 你的实现
+    // TODO: 实现前向计算。
 }
 
 // ---------------- host 端发射 ----------------

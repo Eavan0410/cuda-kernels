@@ -1,5 +1,4 @@
-// RMSNorm 前向 —— kernel 和发射配置由你自己写；bindings / setup / test 已备好。
-//
+// RMSNorm 前向
 // 语义（和 test_rmsnorm.py 的参考实现一致，同 LLaMA / Qwen 的 RMSNorm）：
 //   x, out: [M, N] 行优先连续；weight: [N]。每一行独立：
 //     ms_i      = (1/N) Σ_j x[i][j]^2                 ← 一次 sum 归约（没有减均值）
@@ -19,7 +18,6 @@
 __global__ void rmsnorm_kernel(const float *x, const float *weight, float *out,
                                int M, int N, float eps)
 {
-    // TODO: 你的实现
 }
 
 // ---------------- host 端发射 ----------------

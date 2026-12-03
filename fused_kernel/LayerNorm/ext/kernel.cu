@@ -1,4 +1,4 @@
-// LayerNorm 前向 —— kernel 和发射配置由你自己写；bindings / setup / test 已备好。
+// LayerNorm 前向
 //
 // 语义（和 test_layernorm.py 的参考实现、torch.nn.functional.layer_norm 一致）：
 //   x, out: [M, N] 行优先连续；weight, bias: [N]。每一行独立：

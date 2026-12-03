@@ -21,14 +21,17 @@
 | Reduce Sum / Max | `reduction/reduce_sum&max/ext/` | 带宽 90.2% / 91.2%，ncu DRAM 97.8% |
 | SGEMM FP32 v0–v2 | `matmul/sgemm/ext/` | cuBLAS 的 31.7%（1024³） |
 | FlashAttention FP32 v0 | `fused_kernel/flashattention/ext/` | online softmax，不物化 S×S |
-| Softmax v0 | `reduction/softmax/ext/` | 待测 |
+| Softmax v0 | `reduction/softmax/ext/` | 精度测试通过，性能待测 |
 | MoE top-k softmax v0–v1 | `moe/topk_softmax/ext/` | warp 级 softmax + top-k（fp32 / bf16），v1 16B 向量化读；待测 |
+
+## 待验证
+
+- Softmax v1（warp shuffle）和 v2（online softmax）已实现，待在 L4 上验证。
 
 ## 暂停
 
 | 算子 | 目录 | 原因 |
 | --- | --- | --- |
-| Softmax v1+ | `reduction/softmax/ext/` | online softmax 已在 FlashAttention 里实现 |
 | RMSNorm / LayerNorm / fused add+RMSNorm | `fused_kernel/RMSNorm/ext/` 等 | 优先级低；P1 简历收尾时补 |
 | PagedAttention / INT8 KV cache | `fused_kernel/pageattention/ext/` | 属于 P2 项目，和 vLLM 一起做 |
 

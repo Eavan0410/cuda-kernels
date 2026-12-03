@@ -1,12 +1,10 @@
 // SGEMM（FP32 矩阵乘）：C[M,N] = A[M,K] @ B[K,N]，全部行优先，A[i][k] 在 A[i * K + k]
+// 以下迭代版本来自Columbia University COMS6998 High Performance Machine Learning的Homework3
 //
 // 版本：
 //   v0  朴素版：一个线程算一个 C 元素，直接读全局内存
 //   v1  16×16 shared memory tiling，一个线程一个输出
 //   v2  32×32 tile、16×16 线程，每线程 2×2 寄存器分块
-//   v3  （之后）float4 / 双缓冲 / 换 shape 调参
-// HW3 原代码：HPML 仓库 HW Answer/HW3/HPML_HW3_starter/src/parta/matmultKernel0{0,1}.cu
-//   保留了 HW3 的 Matrix / GetSubMatrix / GetElement / SetElement 写法，扩展成 M、N、K 三个维度（不再是方阵）
 //
 // 形状限制：v1 / v2 和 HW3 一样不处理边界，launch 里会检查 M、N、K 是否是 tile 的整数倍，
 //   不满足就报 "unsupported shape"，测试会把这个形状记成 SKIP（不算 FAIL）。

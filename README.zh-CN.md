@@ -2,6 +2,8 @@
 
 [English](README.md) · 简体中文
 
+本分支收录六组算子。开发中的算子和独立练习见 [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip)。
+
 手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
 
 部分 kernel 基于 Columbia COMS 6998 High Performance Machine Learning 课程作业（HW3）扩展，已在下文和各算子的 `RESULTS.md` 中注明。
@@ -20,22 +22,16 @@
 
 带宽利用率 = 理论最小访存量 ÷ 耗时 ÷ 300 GB/s。计时方式：CUDA Event，warmup 10 次 + 计时 100 次取平均。
 
-## 目录结构
+## 本分支的算子
 
-```
-common/bench_utils.py          所有测试共用：GPU 峰值识别、计时、精度对比、多版本工具
-tools/run_all_l4.sh            一键编译 + 测试 + ncu，结果写到 results/L4/
-tools/ncu_one.py               只跑某个算子的某个版本，给 ncu 抓取用
-
-elementwise/vec_add/ext/       Vector Add          v0、v1（float4）               ✅
-reduction/reduce_sum&max/ext/  Reduce Sum / Max    v0–v3                          ✅
-matmul/sgemm/ext/              SGEMM               v0 朴素、v1 tiling、v2 寄存器分块  ✅
-fused_kernel/flashattention/ext/  FlashAttention   v0，v1 尚未实现
-reduction/softmax/ext/         Softmax             v0–v2（v1/v2 待 L4 验证）
-moe/topk_softmax/ext/          MoE top-k softmax   v0 warp 级、v1 16B 向量化读      ✅（待测）
-```
-
-✅ 已完成（待测 = 精度测试已通过，性能数据还没整理）
+| 算子 | 状态 |
+| --- | --- |
+| [Vector Add](elementwise/vec_add/ext/) | V0–V1，V1 使用 float4 |
+| [FlashAttention](fused_kernel/flashattention/README.md) | 非 causal FP32 V0，V1 尚未实现 |
+| [SGEMM](matmul/sgemm/README.md) | V0–V2，float4 和 ping-pong buffer 尚未实现 |
+| [MoE top-k softmax](moe/topk_softmax/ext/) | V0–V1，待补 L4 性能数据 |
+| [Reduce Sum / Max](reduction/reduce_sum&max/ext/) | V0–V3 |
+| [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
 
 ## 每个算子的 `ext/` 结构
 

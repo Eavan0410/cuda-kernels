@@ -1,6 +1,6 @@
 # CUDA SGEMM
 
-FP32 SGEMM 的 PyTorch 扩展，计算 `C = A @ B`。测试用 FP64 矩阵乘校验精度，并和关闭 TF32 的 cuBLAS 比较性能。[L4 性能记录](ext/RESULTS.md)
+FP32 SGEMM 的 PyTorch 扩展，计算 `C = A @ B`。扩展接受 `version=0`、`version=1` 和 `version=2`。测试用 FP64 矩阵乘校验精度，并和关闭 TF32 的 cuBLAS 比较性能。[L4 性能记录](ext/RESULTS.md)
 
 ## 构建与验证
 

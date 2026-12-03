@@ -1,6 +1,6 @@
 # CUDA FlashAttention
 
-FP32 FlashAttention 前向的 PyTorch 扩展。V0 每个 block 处理一个 query，按 tile 读取 K/V，并用 online softmax 累加输出，支持非 causal attention。[L4 性能记录](ext/RESULTS.md)
+FP32 FlashAttention 前向的 PyTorch 扩展。扩展当前只接受 version=0，支持非 causal attention。[L4 性能记录](ext/RESULTS.md)
 
 ## 版本状态
 

@@ -29,8 +29,7 @@ Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUD
 | [Sum](reduction/sum/README.md) | V0–V3 |
 | [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2; V1/V2 pending L4 validation |
-
-The standalone RMSNorm extension is available on [main](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md).
+| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward (main), pending L4 validation |
 
 ## Kernels in development
 

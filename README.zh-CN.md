@@ -29,8 +29,7 @@
 | [Sum](reduction/sum/README.md) | V0–V3 |
 | [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
-
-独立 RMSNorm 已迁移到 [main](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md)。
+| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向（main），待 L4 验证 |
 
 ## 开发中的算子
 

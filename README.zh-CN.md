@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-本分支收录开发中的算子和独立练习。六组算子的精简版本见 [main](https://github.com/Eavan0410/cuda-kernels/tree/main)。
+本分支收录开发中的算子和独立练习。已收录的算子见 [main](https://github.com/Eavan0410/cuda-kernels/tree/main)。
 
 手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
 
@@ -31,12 +31,13 @@
 | [Reduce Sum / Max](reduction/reduce_sum&max/ext/) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
 
+独立 RMSNorm 已迁移到 [main](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md)。
+
 ## 开发中的算子
 
 | 算子 | 状态 |
 | --- | --- |
 | [LayerNorm](fused_kernel/LayerNorm/ext/) | CUDA kernel 尚未实现 |
-| [RMSNorm](fused_kernel/RMSNorm/ext/) | CUDA kernel 尚未实现 |
 | [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel 尚未实现 |
 | [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel 尚未实现 |
 | [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel 尚未实现 |

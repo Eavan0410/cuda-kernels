@@ -7,7 +7,6 @@
 | 算子 | 状态 |
 | --- | --- |
 | [LayerNorm](fused_kernel/LayerNorm/ext/) | CUDA kernel 尚未实现 |
-| [RMSNorm](fused_kernel/RMSNorm/ext/) | CUDA kernel 尚未实现 |
 | [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel 尚未实现 |
 | [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel 尚未实现 |
 | [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel 尚未实现 |

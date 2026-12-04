@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-This branch contains development kernels and standalone examples. The six-operator version is on [main](https://github.com/Eavan0410/cuda-kernels/tree/main).
+This branch contains development kernels and standalone examples. Released kernels are on [main](https://github.com/Eavan0410/cuda-kernels/tree/main).
 
 Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch reference sets the accuracy bar, the host and kernel code is bound to PyTorch with pybind11, each kernel is improved over several versions, and performance is checked against both a Roofline estimate and Nsight Compute. All numbers were measured on an NVIDIA L4.
 
@@ -31,12 +31,13 @@ Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUD
 | [Reduce Sum / Max](reduction/reduce_sum&max/ext/) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2; V1/V2 pending L4 validation |
 
+The standalone RMSNorm extension is available on [main](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md).
+
 ## Kernels in development
 
 | Operator | Status |
 | --- | --- |
 | [LayerNorm](fused_kernel/LayerNorm/ext/) | CUDA kernel unimplemented |
-| [RMSNorm](fused_kernel/RMSNorm/ext/) | CUDA kernel unimplemented |
 | [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel unimplemented |
 | [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel unimplemented |
 | [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel unimplemented |

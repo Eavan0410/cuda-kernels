@@ -2,18 +2,16 @@
 
 English · [简体中文](README.zh-CN.md)
 
-This branch contains seven operators. Development kernels and standalone examples are on [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip).
+This branch contains eight operators. Development kernels and standalone examples are on [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip).
 
 Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch reference sets the accuracy bar, the host and kernel code is bound to PyTorch with pybind11, each kernel is improved over several versions, and performance is checked against both a Roofline estimate and Nsight Compute. All numbers were measured on an NVIDIA L4.
-
-See [ROADMAP.md](ROADMAP.md) for planned work on low precision and Tensor Cores.
 
 ## Results (NVIDIA L4, fp32)
 
 | Operator | Best version | Result | Baseline |
 | --- | --- | --- | --- |
-| [Reduce Sum](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **90.2%** of peak bandwidth (ncu DRAM throughput 97.8%) | `torch.sum` 86.0% |
-| [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
+| [Sum](reduction/sum/ext/RESULTS.md) | v1 warp shuffle | **90.2%** of peak bandwidth (ncu DRAM throughput 97.8%) | `torch.sum` 86.0% |
+| [Max](reduction/max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | **83.1%** of peak bandwidth | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 register blocking | **31.7%** of cuBLAS at 1024³, **65.1%** at K=32 | cuBLAS (TF32 off) |
 | [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | non-causal FP32 with online softmax, without storing the S×S score matrix | PyTorch SDPA |
@@ -28,7 +26,8 @@ Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUD
 | [FlashAttention](fused_kernel/flashattention/README.md) | Non-causal FP32 V0; V1 unimplemented |
 | [SGEMM](matmul/sgemm/README.md) | V0–V2; float4 and ping-pong buffering unimplemented |
 | [MoE top-k softmax](moe/topk_softmax/ext/) | V0–V1; L4 benchmarks pending |
-| [Reduce Sum / Max](reduction/reduce_sum&max/ext/) | V0–V3 |
+| [Sum](reduction/sum/README.md) | V0–V3 |
+| [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2; V1/V2 pending L4 validation |
 | [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward; L4 validation pending |
 
@@ -55,8 +54,6 @@ python test_sgemm.py --quick       # accuracy only
 python test_sgemm.py --version 2   # v2 only
 ```
 
-The reduce folder name contains `&`, so quote it: `cd "reduction/reduce_sum&max/ext"`.
-
 Everything on the L4 in one go:
 
 ```bash
@@ -71,7 +68,7 @@ Profiling one version with ncu (`--clock-control none` keeps the normal clocks, 
 ```bash
 sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v1 \
   --launch-skip 1 --launch-count 1 --section SpeedOfLight --section MemoryWorkloadAnalysis \
-  $(which python) tools/ncu_one.py reduce_sum 1
+  $(which python) tools/ncu_one.py sum 1
 ```
 
 ## Credits

@@ -1,4 +1,5 @@
 GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+历史记录：从原 L4 合跑日志提取，仅包含 Reduce Sum 当时实际执行的检查。
 
 === Sum（每个已实现版本） ===
   --- sum v0 ---
@@ -122,108 +123,18 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
   [PASS] v3 randn n=1048576                           max_abs_err=2.45e-04
   [PASS] v3 randn n=1048579                           max_abs_err=8.76e-04
 
-=== Max（每个已实现版本） ===
-  --- max v0 ---
-  [PASS] v0 randn n=1                                 max_abs_err=0.00e+00
-  [PASS] v0 randn n=2                                 max_abs_err=0.00e+00
-  [PASS] v0 randn n=31                                max_abs_err=0.00e+00
-  [PASS] v0 randn n=32                                max_abs_err=0.00e+00
-  [PASS] v0 randn n=33                                max_abs_err=0.00e+00
-  [PASS] v0 randn n=255                               max_abs_err=0.00e+00
-  [PASS] v0 randn n=256                               max_abs_err=0.00e+00
-  [PASS] v0 randn n=257                               max_abs_err=0.00e+00
-  [PASS] v0 randn n=1000                              max_abs_err=0.00e+00
-  [PASS] v0 randn n=4097                              max_abs_err=0.00e+00
-  [PASS] v0 randn n=65535                             max_abs_err=0.00e+00
-  [PASS] v0 randn n=65537                             max_abs_err=0.00e+00
-  [PASS] v0 randn n=1048576                           max_abs_err=0.00e+00
-  [PASS] v0 randn n=1048579                           max_abs_err=0.00e+00
-  [PASS] v0 max at tail n=257                         max_abs_err=0.00e+00
-  [PASS] v0 max at head n=257                         max_abs_err=0.00e+00
-  [PASS] v0 max at tail n=65537                       max_abs_err=0.00e+00
-  [PASS] v0 max at head n=65537                       max_abs_err=0.00e+00
-  [PASS] v0 all negative n=10000                      max_abs_err=0.00e+00
-  --- max v1 ---
-  [PASS] v1 randn n=1                                 max_abs_err=0.00e+00
-  [PASS] v1 randn n=2                                 max_abs_err=0.00e+00
-  [PASS] v1 randn n=31                                max_abs_err=0.00e+00
-  [PASS] v1 randn n=32                                max_abs_err=0.00e+00
-  [PASS] v1 randn n=33                                max_abs_err=0.00e+00
-  [PASS] v1 randn n=255                               max_abs_err=0.00e+00
-  [PASS] v1 randn n=256                               max_abs_err=0.00e+00
-  [PASS] v1 randn n=257                               max_abs_err=0.00e+00
-  [PASS] v1 randn n=1000                              max_abs_err=0.00e+00
-  [PASS] v1 randn n=4097                              max_abs_err=0.00e+00
-  [PASS] v1 randn n=65535                             max_abs_err=0.00e+00
-  [PASS] v1 randn n=65537                             max_abs_err=0.00e+00
-  [PASS] v1 randn n=1048576                           max_abs_err=0.00e+00
-  [PASS] v1 randn n=1048579                           max_abs_err=0.00e+00
-  [PASS] v1 max at tail n=257                         max_abs_err=0.00e+00
-  [PASS] v1 max at head n=257                         max_abs_err=0.00e+00
-  [PASS] v1 max at tail n=65537                       max_abs_err=0.00e+00
-  [PASS] v1 max at head n=65537                       max_abs_err=0.00e+00
-  [PASS] v1 all negative n=10000                      max_abs_err=0.00e+00
-  --- max v2 ---
-  [PASS] v2 randn n=1                                 max_abs_err=0.00e+00
-  [PASS] v2 randn n=2                                 max_abs_err=0.00e+00
-  [PASS] v2 randn n=31                                max_abs_err=0.00e+00
-  [PASS] v2 randn n=32                                max_abs_err=0.00e+00
-  [PASS] v2 randn n=33                                max_abs_err=0.00e+00
-  [PASS] v2 randn n=255                               max_abs_err=0.00e+00
-  [PASS] v2 randn n=256                               max_abs_err=0.00e+00
-  [PASS] v2 randn n=257                               max_abs_err=0.00e+00
-  [PASS] v2 randn n=1000                              max_abs_err=0.00e+00
-  [PASS] v2 randn n=4097                              max_abs_err=0.00e+00
-  [PASS] v2 randn n=65535                             max_abs_err=0.00e+00
-  [PASS] v2 randn n=65537                             max_abs_err=0.00e+00
-  [PASS] v2 randn n=1048576                           max_abs_err=0.00e+00
-  [PASS] v2 randn n=1048579                           max_abs_err=0.00e+00
-  [PASS] v2 max at tail n=257                         max_abs_err=0.00e+00
-  [PASS] v2 max at head n=257                         max_abs_err=0.00e+00
-  [PASS] v2 max at tail n=65537                       max_abs_err=0.00e+00
-  [PASS] v2 max at head n=65537                       max_abs_err=0.00e+00
-  [PASS] v2 all negative n=10000                      max_abs_err=0.00e+00
-  --- max v3 ---
-  [PASS] v3 randn n=1                                 max_abs_err=0.00e+00
-  [PASS] v3 randn n=2                                 max_abs_err=0.00e+00
-  [PASS] v3 randn n=31                                max_abs_err=0.00e+00
-  [PASS] v3 randn n=32                                max_abs_err=0.00e+00
-  [PASS] v3 randn n=33                                max_abs_err=0.00e+00
-  [PASS] v3 randn n=255                               max_abs_err=0.00e+00
-  [PASS] v3 randn n=256                               max_abs_err=0.00e+00
-  [PASS] v3 randn n=257                               max_abs_err=0.00e+00
-  [PASS] v3 randn n=1000                              max_abs_err=0.00e+00
-  [PASS] v3 randn n=4097                              max_abs_err=0.00e+00
-  [PASS] v3 randn n=65535                             max_abs_err=0.00e+00
-  [PASS] v3 randn n=65537                             max_abs_err=0.00e+00
-  [PASS] v3 randn n=1048576                           max_abs_err=0.00e+00
-  [PASS] v3 randn n=1048579                           max_abs_err=0.00e+00
-  [PASS] v3 max at tail n=257                         max_abs_err=0.00e+00
-  [PASS] v3 max at head n=257                         max_abs_err=0.00e+00
-  [PASS] v3 max at tail n=65537                       max_abs_err=0.00e+00
-  [PASS] v3 max at head n=65537                       max_abs_err=0.00e+00
-  [PASS] v3 all negative n=10000                      max_abs_err=0.00e+00
-
 === 非法输入 ===
   [PASS] CPU tensor                                   正确报错: x must be a CUDA tensor
   [PASS] float16                                      正确报错: x must be float32
   [PASS] non-contiguous                               正确报错: x must be contiguous
-  [PASS] empty                                        正确报错: x must be non-empty
   [PASS] version 越界                                   正确报错: version must be in [0, 3]
 
-精度汇总: 197/197 通过
+精度汇总: 120/120 通过
 
 === 性能 ===
 n = 67108864，理论访存 268 MB（带宽 bound）
-[sum]
   reduce_sum v0                    1348.4 us |    199.1 GB/s ( 66.4% of BW)
   reduce_sum v1                     991.7 us |    270.7 GB/s ( 90.2% of BW)
   reduce_sum v2                    1086.4 us |    247.1 GB/s ( 82.4% of BW)
   reduce_sum v3                    1038.2 us |    258.6 GB/s ( 86.2% of BW)
   torch.sum                        1040.3 us |    258.0 GB/s ( 86.0% of BW)
-[max]
-  reduce_max v0                    1109.4 us |    242.0 GB/s ( 80.7% of BW)
-  reduce_max v1                     980.6 us |    273.7 GB/s ( 91.2% of BW)
-  reduce_max v2                    1087.1 us |    246.9 GB/s ( 82.3% of BW)
-  reduce_max v3                    1038.7 us |    258.4 GB/s ( 86.1% of BW)
-  torch.max                        1040.6 us |    258.0 GB/s ( 86.0% of BW)

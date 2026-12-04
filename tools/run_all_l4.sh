@@ -13,7 +13,8 @@ cd "$ROOT"
 # 名字|目录|测试脚本|是否需要 setup.py 编译（CUDA ext = yes，Triton = no）
 EXTS=(
   "vec_add|elementwise/vec_add/ext|test_vec_add.py|yes"
-  "reduce|reduction/reduce_sum&max/ext|test_reduce.py|yes"
+  "sum|reduction/sum/ext|test_sum.py|yes"
+  "max|reduction/max/ext|test_max.py|yes"
   "sgemm|matmul/sgemm/ext|test_sgemm.py|yes"
   "flash_attn|fused_kernel/flashattention/ext|test_flashattention.py|yes"
   "softmax|reduction/softmax/ext|test_softmax.py|yes"
@@ -54,7 +55,7 @@ run_ncu () {   # $1 = op  $2 = version  $3 = kernel 名（regex）
   sudo -E env "PATH=$PATH" "$NCU" --clock-control none -k "regex:$3" --launch-skip 1 --launch-count 1 $SECTIONS \
     "$PY" tools/ncu_one.py "$1" "$2" 2>&1 | tee "$OUT/ncu_${1}_v${2}.txt"
 }
-run_ncu reduce_sum 1 "reduce_sum_v1"     # 带宽 bound 的代表
+run_ncu sum 1 "reduce_sum_v1"     # 带宽 bound 的代表
 run_ncu sgemm 2 "sgemm_v2"               # 算力 bound 的代表
 run_ncu flash_attn 0 "flash_attn_v0"
 

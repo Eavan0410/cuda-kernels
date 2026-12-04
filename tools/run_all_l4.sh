@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在 L4 上：编译所有 CUDA ext → 跑六组算子的测试→ 用 Nsight Compute 分析三个代表性 kernel。
+# 在 L4 上：编译所有 CUDA ext → 运行各算子的测试→ 用 Nsight Compute 分析三个代表性 kernel。
 # 用法（仓库根目录，conda env hw 已激活）：
 #   bash tools/run_all_l4.sh            # 全部
 #   bash tools/run_all_l4.sh --no-ncu   # 跳过 ncu
@@ -13,7 +13,8 @@ cd "$ROOT"
 # 名字|目录|测试脚本|是否需要 setup.py 编译（yes / no）
 EXTS=(
   "vec_add|elementwise/vec_add/ext|test_vec_add.py|yes"
-  "reduce|reduction/reduce_sum&max/ext|test_reduce.py|yes"
+  "sum|reduction/sum/ext|test_sum.py|yes"
+  "max|reduction/max/ext|test_max.py|yes"
   "sgemm|matmul/sgemm/ext|test_sgemm.py|yes"
   "flash_attn|fused_kernel/flashattention/ext|test_flashattention.py|yes"
   "softmax|reduction/softmax/ext|test_softmax.py|yes"
@@ -53,7 +54,7 @@ run_ncu () {   # $1 = op  $2 = version  $3 = kernel 名（regex）
   sudo -E env "PATH=$PATH" "$NCU" --clock-control none -k "regex:$3" --launch-skip 1 --launch-count 1 $SECTIONS \
     "$PY" tools/ncu_one.py "$1" "$2" 2>&1 | tee "$OUT/ncu_${1}_v${2}.txt"
 }
-run_ncu reduce_sum 1 "reduce_sum_v1"     # 带宽 bound 的代表
+run_ncu sum 1 "reduce_sum_v1"     # 带宽 bound 的代表
 run_ncu sgemm 2 "sgemm_v2"               # 算力 bound 的代表
 run_ncu flash_attn 0 "flash_attn_v0"
 

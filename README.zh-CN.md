@@ -6,14 +6,12 @@
 
 手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
 
-低精度和 Tensor Core 方向的计划见 [ROADMAP.md](ROADMAP.md)。
-
 ## 结果一览（NVIDIA L4，fp32）
 
 | 算子 | 最好版本 | 指标 | 对比基线 |
 | --- | --- | --- | --- |
-| [Reduce Sum](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **90.2%**（ncu 实测 DRAM 吞吐 97.8%） | `torch.sum` 86.0% |
-| [Reduce Max](reduction/reduce_sum&max/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **91.2%** | `torch.max` 86.0% |
+| [Sum](reduction/sum/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **90.2%**（ncu 实测 DRAM 吞吐 97.8%） | `torch.sum` 86.0% |
+| [Max](reduction/max/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **91.2%** | `torch.max` 86.0% |
 | [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | 带宽利用率 **83.1%** | `torch.add` 78.7% |
 | [SGEMM](matmul/sgemm/README.md) | v2 2×2 寄存器分块 | 1024³ 达到 cuBLAS 的 **31.7%**，K=32 时 **65.1%** | cuBLAS（关闭 TF32） |
 | [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0 | 非 causal FP32，使用 online softmax，不物化 S×S 分数矩阵 | PyTorch SDPA |
@@ -28,7 +26,8 @@
 | [FlashAttention](fused_kernel/flashattention/README.md) | 非 causal FP32 V0，V1 尚未实现 |
 | [SGEMM](matmul/sgemm/README.md) | V0–V2，float4 和 ping-pong buffer 尚未实现 |
 | [MoE top-k softmax](moe/topk_softmax/ext/) | V0–V1，待补 L4 性能数据 |
-| [Reduce Sum / Max](reduction/reduce_sum&max/ext/) | V0–V3 |
+| [Sum](reduction/sum/README.md) | V0–V3 |
+| [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
 
 独立 RMSNorm 已迁移到 [main](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md)。
@@ -72,9 +71,7 @@ python test_sgemm.py --quick       # 只跑精度
 python test_sgemm.py --version 2   # 只测 v2
 ```
 
-目录名里有 `&`，进入 reduce 目录时要加引号：`cd "reduction/reduce_sum&max/ext"`。
-
-L4 脚本编译并测试六组 CUDA 算子。
+L4 脚本编译并测试所列 CUDA 算子。
 
 ```bash
 bash tools/run_all_l4.sh            # 结果写到 results/L4/
@@ -88,7 +85,7 @@ bash tools/run_all_l4.sh --no-ncu
 ```bash
 sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v1 \
   --launch-skip 1 --launch-count 1 --section SpeedOfLight --section MemoryWorkloadAnalysis \
-  $(which python) tools/ncu_one.py reduce_sum 1
+  $(which python) tools/ncu_one.py sum 1
 ```
 
 ## 来源与致谢

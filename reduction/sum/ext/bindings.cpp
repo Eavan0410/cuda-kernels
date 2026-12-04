@@ -2,7 +2,6 @@
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>
 #include <climits>
-#include <cmath>
 #include <cstdint>
 #include "kernel.h"
 
@@ -14,8 +13,7 @@ static void check_input(const torch::Tensor &x) {
     TORCH_CHECK(x.numel() <= INT_MAX, "x is too large for int indexing");
 }
 
-// 返回 0 维张量：所有元素之和
-// v3 起用 float4 读取，要求起始地址 16 字节对齐（x[1:] 这种切片会不满足）
+// V3 使用 float4，要求起始地址为 16 字节对齐。
 static void check_alignment(const torch::Tensor &x, int version) {
     if (version >= 3) {
         TORCH_CHECK(reinterpret_cast<std::uintptr_t>(x.data_ptr()) % 16 == 0,
@@ -40,21 +38,7 @@ torch::Tensor reduce_sum(torch::Tensor x, int version) {
     return out;
 }
 
-// 返回 0 维张量：所有元素的最大值
-torch::Tensor reduce_max(torch::Tensor x, int version) {
-    check_input(x);
-    check_version(version);
-    check_alignment(x, version);
-    const at::cuda::CUDAGuard device_guard(x.device());
-    // 输出初值是 -inf（不是 0！全负数输入时初值 0 会得到错误答案）
-    torch::Tensor out = torch::full({}, -INFINITY, x.options());
-    launch_reduce_max(x.data_ptr<float>(), out.data_ptr<float>(), static_cast<int>(x.numel()), version);
-    C10_CUDA_KERNEL_LAUNCH_CHECK();
-    return out;
-}
-
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
-    m.def("reduce_sum", &reduce_sum, "sum of all elements (CUDA, fp32)", py::arg("x"), py::arg("version") = 0);
-    m.def("reduce_max", &reduce_max, "max of all elements (CUDA, fp32)", py::arg("x"), py::arg("version") = 0);
+    m.def("sum", &reduce_sum, "sum of all elements (CUDA, fp32)", py::arg("x"), py::arg("version") = 0);
     m.attr("NUM_VERSIONS") = REDUCE_NUM_VERSIONS;
 }

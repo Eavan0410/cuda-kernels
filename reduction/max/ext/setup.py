@@ -1,13 +1,13 @@
 # 编译：cd 到本目录，python setup.py build_ext --inplace
-# 生成 reduce_ext*.so 后，测试里直接 import reduce_ext
+# 生成 max_ext*.so 后，测试里直接 import max_ext
 from setuptools import setup
 from torch.utils.cpp_extension import BuildExtension, CUDAExtension
 
 setup(
-    name="reduce_ext",
+    name="max_ext",
     ext_modules=[
         CUDAExtension(
-            name="reduce_ext",
+            name="max_ext",
             sources=["bindings.cpp", "kernel.cu"],
             extra_compile_args={
                 "cxx": ["-O3"],

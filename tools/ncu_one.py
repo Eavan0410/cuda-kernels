@@ -2,10 +2,11 @@
 给 ncu 用的小脚本：只把某个算子的某个版本跑 2 次（第 1 次 warmup，第 2 次被 ncu 抓取）。
 
 用法（在仓库根目录）：
-  python tools/ncu_one.py reduce_sum 1
+  python tools/ncu_one.py sum 1
   python tools/ncu_one.py sgemm 2
   python tools/ncu_one.py topk_softmax 1
 """
+from importlib import import_module
 import sys
 from pathlib import Path
 
@@ -14,8 +15,8 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 EXT_DIRS = {
     "vec_add": ROOT / "elementwise/vec_add/ext",
-    "reduce_sum": ROOT / "reduction/reduce_sum&max/ext",
-    "reduce_max": ROOT / "reduction/reduce_sum&max/ext",
+    "sum": ROOT / "reduction/sum/ext",
+    "max": ROOT / "reduction/max/ext",
     "sgemm": ROOT / "matmul/sgemm/ext",
     "flash_attn": ROOT / "fused_kernel/flashattention/ext",
     "topk_softmax": ROOT / "moe/topk_softmax/ext",
@@ -32,10 +33,10 @@ def main():
         a = torch.randn(1 << 26, device="cuda")
         b = torch.randn(1 << 26, device="cuda")
         call = lambda: ext.vec_add(a, b, ver)  # noqa: E731
-    elif op in ("reduce_sum", "reduce_max"):
-        import reduce_ext as ext
+    elif op in ("sum", "max"):
+        ext = import_module(f"{op}_ext")
         x = torch.randn(1 << 26, device="cuda")
-        fn = ext.reduce_sum if op == "reduce_sum" else ext.reduce_max
+        fn = getattr(ext, op)
         call = lambda: fn(x, ver)  # noqa: E731
     elif op == "sgemm":
         import sgemm_ext as ext

@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-本分支收录六组算子。开发中的算子和独立练习见 [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip)。
+本分支收录七组算子。开发中的算子和独立练习见 [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip)。
 
 手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
 
@@ -30,6 +30,7 @@
 | [MoE top-k softmax](moe/topk_softmax/ext/) | V0–V1，待补 L4 性能数据 |
 | [Reduce Sum / Max](reduction/reduce_sum&max/ext/) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
+| [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向，待 L4 验证 |
 
 ## 每个算子的 `ext/` 结构
 

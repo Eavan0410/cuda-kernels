@@ -20,4 +20,14 @@ python test_rmsnorm.py --quick  # 精度测试
 python test_rmsnorm.py          # 精度通过后比较各版本性能
 ```
 
-Python 接口为 `rmsnorm_ext.rms_norm(x, weight, eps=1e-6, version=0)`。精度测试使用 FP64 参考实现。L4 性能数据待补。
+Python 接口为 `rmsnorm_ext.rms_norm(x, weight, eps=1e-6, version=0)`。精度测试使用 FP64 参考实现。
+
+## L4 性能
+
+| 形状 (M × N) | 最佳版本 | 带宽利用率 | `F.rms_norm` |
+| --- | --- | ---: | ---: |
+| 262144 × 128 | V3 | 79.2% | 77.7% |
+| 4096 × 4096 | V1 | 79.1% | 78.3% |
+| 4096 × 8192 | V1 | 79.7% | 63.1% |
+
+各版本完整数据和分析见 [RESULTS.md](ext/RESULTS.md)。

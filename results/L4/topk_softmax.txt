@@ -1,0 +1,238 @@
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== 各版本精度 ===
+  --- v0 fp32 ---
+  [PASS] v0 fp32 T=1 E=8 K=2 renorm=1 ids             bitwise equal
+  [PASS] v0 fp32 T=1 E=8 K=2 renorm=1 weights         max_abs_err=1.39e-08
+  [PASS] v0 fp32 T=1 E=8 K=2 renorm=0 ids             bitwise equal
+  [PASS] v0 fp32 T=1 E=8 K=2 renorm=0 weights         max_abs_err=1.18e-08
+  [PASS] v0 fp32 T=7 E=16 K=4 renorm=1 ids            bitwise equal
+  [PASS] v0 fp32 T=7 E=16 K=4 renorm=1 weights        max_abs_err=5.93e-08
+  [PASS] v0 fp32 T=7 E=16 K=4 renorm=0 ids            bitwise equal
+  [PASS] v0 fp32 T=7 E=16 K=4 renorm=0 weights        max_abs_err=2.33e-08
+  [PASS] v0 fp32 T=33 E=60 K=6 renorm=1 ids           bitwise equal
+  [PASS] v0 fp32 T=33 E=60 K=6 renorm=1 weights       max_abs_err=5.68e-08
+  [PASS] v0 fp32 T=33 E=60 K=6 renorm=0 ids           bitwise equal
+  [PASS] v0 fp32 T=33 E=60 K=6 renorm=0 weights       max_abs_err=1.26e-08
+  [PASS] v0 fp32 T=64 E=64 K=8 renorm=1 ids           bitwise equal
+  [PASS] v0 fp32 T=64 E=64 K=8 renorm=1 weights       max_abs_err=3.97e-08
+  [PASS] v0 fp32 T=64 E=64 K=8 renorm=0 ids           bitwise equal
+  [PASS] v0 fp32 T=64 E=64 K=8 renorm=0 weights       max_abs_err=2.06e-08
+  [PASS] v0 fp32 T=100 E=128 K=8 renorm=1 ids         bitwise equal
+  [PASS] v0 fp32 T=100 E=128 K=8 renorm=1 weights     max_abs_err=5.64e-08
+  [PASS] v0 fp32 T=100 E=128 K=8 renorm=0 ids         bitwise equal
+  [PASS] v0 fp32 T=100 E=128 K=8 renorm=0 weights     max_abs_err=1.60e-08
+  [PASS] v0 fp32 T=5 E=160 K=6 renorm=1 ids           bitwise equal
+  [PASS] v0 fp32 T=5 E=160 K=6 renorm=1 weights       max_abs_err=3.38e-08
+  [PASS] v0 fp32 T=5 E=160 K=6 renorm=0 ids           bitwise equal
+  [PASS] v0 fp32 T=5 E=160 K=6 renorm=0 weights       max_abs_err=6.50e-09
+  [PASS] v0 fp32 T=256 E=256 K=8 renorm=1 ids         bitwise equal
+  [PASS] v0 fp32 T=256 E=256 K=8 renorm=1 weights     max_abs_err=6.51e-08
+  [PASS] v0 fp32 T=256 E=256 K=8 renorm=0 ids         bitwise equal
+  [PASS] v0 fp32 T=256 E=256 K=8 renorm=0 weights     max_abs_err=9.18e-09
+  [PASS] v0 fp32 T=3 E=32 K=32 renorm=1 ids           bitwise equal
+  [PASS] v0 fp32 T=3 E=32 K=32 renorm=1 weights       max_abs_err=1.58e-08
+  [PASS] v0 fp32 T=3 E=32 K=32 renorm=0 ids           bitwise equal
+  [PASS] v0 fp32 T=3 E=32 K=32 renorm=0 weights       max_abs_err=7.83e-09
+  [PASS] v0 fp32 T=1000 E=8 K=1 renorm=1 ids          bitwise equal
+  [PASS] v0 fp32 T=1000 E=8 K=1 renorm=1 weights      max_abs_err=0.00e+00
+  [PASS] v0 fp32 T=1000 E=8 K=1 renorm=0 ids          bitwise equal
+  [PASS] v0 fp32 T=1000 E=8 K=1 renorm=0 weights      max_abs_err=9.01e-08
+  [PASS] v0 fp32 ties -> smallest ids                 bitwise equal
+  [PASS] v0 fp32 ties weights == 1/K                  max_abs_err=0.00e+00
+  [PASS] v0 fp32 logits ~+1e+04 ids                   bitwise equal
+  [PASS] v0 fp32 logits ~+1e+04 weights               max_abs_err=9.87e-08
+  [PASS] v0 fp32 logits ~-1e+04 ids                   bitwise equal
+  [PASS] v0 fp32 logits ~-1e+04 weights               max_abs_err=2.22e-07
+  [PASS] v0 fp32 misaligned base ids                  bitwise equal
+  [PASS] v0 fp32 misaligned base weights              max_abs_err=2.69e-08
+  [PASS] v0 fp32 out dtypes fp32/int32                bitwise equal
+  --- v0 bf16 ---
+  [PASS] v0 bf16 T=1 E=8 K=2 renorm=1 ids             bitwise equal
+  [PASS] v0 bf16 T=1 E=8 K=2 renorm=1 weights         max_abs_err=6.60e-08
+  [PASS] v0 bf16 T=1 E=8 K=2 renorm=0 ids             bitwise equal
+  [PASS] v0 bf16 T=1 E=8 K=2 renorm=0 weights         max_abs_err=1.11e-08
+  [PASS] v0 bf16 T=7 E=16 K=4 renorm=1 ids            bitwise equal
+  [PASS] v0 bf16 T=7 E=16 K=4 renorm=1 weights        max_abs_err=5.46e-08
+  [PASS] v0 bf16 T=7 E=16 K=4 renorm=0 ids            bitwise equal
+  [PASS] v0 bf16 T=7 E=16 K=4 renorm=0 weights        max_abs_err=2.31e-08
+  [PASS] v0 bf16 T=33 E=60 K=6 renorm=1 ids           bitwise equal
+  [PASS] v0 bf16 T=33 E=60 K=6 renorm=1 weights       max_abs_err=4.24e-08
+  [PASS] v0 bf16 T=33 E=60 K=6 renorm=0 ids           bitwise equal
+  [PASS] v0 bf16 T=33 E=60 K=6 renorm=0 weights       max_abs_err=1.16e-08
+  [PASS] v0 bf16 T=64 E=64 K=8 renorm=1 ids           bitwise equal
+  [PASS] v0 bf16 T=64 E=64 K=8 renorm=1 weights       max_abs_err=4.97e-08
+  [PASS] v0 bf16 T=64 E=64 K=8 renorm=0 ids           bitwise equal
+  [PASS] v0 bf16 T=64 E=64 K=8 renorm=0 weights       max_abs_err=2.92e-08
+  [PASS] v0 bf16 T=100 E=128 K=8 renorm=1 ids         bitwise equal
+  [PASS] v0 bf16 T=100 E=128 K=8 renorm=1 weights     max_abs_err=5.26e-08
+  [PASS] v0 bf16 T=100 E=128 K=8 renorm=0 ids         bitwise equal
+  [PASS] v0 bf16 T=100 E=128 K=8 renorm=0 weights     max_abs_err=1.62e-08
+  [PASS] v0 bf16 T=5 E=160 K=6 renorm=1 ids           bitwise equal
+  [PASS] v0 bf16 T=5 E=160 K=6 renorm=1 weights       max_abs_err=2.58e-08
+  [PASS] v0 bf16 T=5 E=160 K=6 renorm=0 ids           bitwise equal
+  [PASS] v0 bf16 T=5 E=160 K=6 renorm=0 weights       max_abs_err=4.54e-09
+  [PASS] v0 bf16 T=256 E=256 K=8 renorm=1 ids         bitwise equal
+  [PASS] v0 bf16 T=256 E=256 K=8 renorm=1 weights     max_abs_err=5.72e-08
+  [PASS] v0 bf16 T=256 E=256 K=8 renorm=0 ids         bitwise equal
+  [PASS] v0 bf16 T=256 E=256 K=8 renorm=0 weights     max_abs_err=7.25e-09
+  [PASS] v0 bf16 T=3 E=32 K=32 renorm=1 ids           bitwise equal
+  [PASS] v0 bf16 T=3 E=32 K=32 renorm=1 weights       max_abs_err=1.48e-08
+  [PASS] v0 bf16 T=3 E=32 K=32 renorm=0 ids           bitwise equal
+  [PASS] v0 bf16 T=3 E=32 K=32 renorm=0 weights       max_abs_err=9.67e-09
+  [PASS] v0 bf16 T=1000 E=8 K=1 renorm=1 ids          bitwise equal
+  [PASS] v0 bf16 T=1000 E=8 K=1 renorm=1 weights      max_abs_err=0.00e+00
+  [PASS] v0 bf16 T=1000 E=8 K=1 renorm=0 ids          bitwise equal
+  [PASS] v0 bf16 T=1000 E=8 K=1 renorm=0 weights      max_abs_err=7.62e-08
+  [PASS] v0 bf16 ties -> smallest ids                 bitwise equal
+  [PASS] v0 bf16 ties weights == 1/K                  max_abs_err=0.00e+00
+  [PASS] v0 bf16 logits ~+1e+04 ids                   bitwise equal
+  [PASS] v0 bf16 logits ~+1e+04 weights               max_abs_err=9.93e-09
+  [PASS] v0 bf16 logits ~-1e+04 ids                   bitwise equal
+  [PASS] v0 bf16 logits ~-1e+04 weights               max_abs_err=4.58e-10
+  [PASS] v0 bf16 misaligned base ids                  bitwise equal
+  [PASS] v0 bf16 misaligned base weights              max_abs_err=4.10e-08
+  [PASS] v0 bf16 out dtypes fp32/int32                bitwise equal
+  --- v1 fp32 ---
+  [PASS] v1 fp32 T=1 E=8 K=2 renorm=1 ids             bitwise equal
+  [PASS] v1 fp32 T=1 E=8 K=2 renorm=1 weights         max_abs_err=9.48e-09
+  [PASS] v1 fp32 T=1 E=8 K=2 renorm=0 ids             bitwise equal
+  [PASS] v1 fp32 T=1 E=8 K=2 renorm=0 weights         max_abs_err=2.74e-08
+  [PASS] v1 fp32 T=7 E=16 K=4 renorm=1 ids            bitwise equal
+  [PASS] v1 fp32 T=7 E=16 K=4 renorm=1 weights        max_abs_err=2.97e-08
+  [PASS] v1 fp32 T=7 E=16 K=4 renorm=0 ids            bitwise equal
+  [PASS] v1 fp32 T=7 E=16 K=4 renorm=0 weights        max_abs_err=2.19e-08
+  [PASS] v1 fp32 T=33 E=60 K=6 renorm=1 ids           bitwise equal
+  [PASS] v1 fp32 T=33 E=60 K=6 renorm=1 weights       max_abs_err=4.24e-08
+  [PASS] v1 fp32 T=33 E=60 K=6 renorm=0 ids           bitwise equal
+  [PASS] v1 fp32 T=33 E=60 K=6 renorm=0 weights       max_abs_err=1.54e-08
+  [PASS] v1 fp32 T=64 E=64 K=8 renorm=1 ids           bitwise equal
+  [PASS] v1 fp32 T=64 E=64 K=8 renorm=1 weights       max_abs_err=3.73e-08
+  [PASS] v1 fp32 T=64 E=64 K=8 renorm=0 ids           bitwise equal
+  [PASS] v1 fp32 T=64 E=64 K=8 renorm=0 weights       max_abs_err=2.68e-08
+  [PASS] v1 fp32 T=100 E=128 K=8 renorm=1 ids         bitwise equal
+  [PASS] v1 fp32 T=100 E=128 K=8 renorm=1 weights     max_abs_err=3.77e-08
+  [PASS] v1 fp32 T=100 E=128 K=8 renorm=0 ids         bitwise equal
+  [PASS] v1 fp32 T=100 E=128 K=8 renorm=0 weights     max_abs_err=8.79e-09
+  [PASS] v1 fp32 T=5 E=160 K=6 renorm=1 ids           bitwise equal
+  [PASS] v1 fp32 T=5 E=160 K=6 renorm=1 weights       max_abs_err=2.41e-08
+  [PASS] v1 fp32 T=5 E=160 K=6 renorm=0 ids           bitwise equal
+  [PASS] v1 fp32 T=5 E=160 K=6 renorm=0 weights       max_abs_err=5.80e-09
+  [PASS] v1 fp32 T=256 E=256 K=8 renorm=1 ids         bitwise equal
+  [PASS] v1 fp32 T=256 E=256 K=8 renorm=1 weights     max_abs_err=4.37e-08
+  [PASS] v1 fp32 T=256 E=256 K=8 renorm=0 ids         bitwise equal
+  [PASS] v1 fp32 T=256 E=256 K=8 renorm=0 weights     max_abs_err=7.47e-09
+  [PASS] v1 fp32 T=3 E=32 K=32 renorm=1 ids           bitwise equal
+  [PASS] v1 fp32 T=3 E=32 K=32 renorm=1 weights       max_abs_err=1.99e-08
+  [PASS] v1 fp32 T=3 E=32 K=32 renorm=0 ids           bitwise equal
+  [PASS] v1 fp32 T=3 E=32 K=32 renorm=0 weights       max_abs_err=1.13e-08
+  [PASS] v1 fp32 T=1000 E=8 K=1 renorm=1 ids          bitwise equal
+  [PASS] v1 fp32 T=1000 E=8 K=1 renorm=1 weights      max_abs_err=0.00e+00
+  [PASS] v1 fp32 T=1000 E=8 K=1 renorm=0 ids          bitwise equal
+  [PASS] v1 fp32 T=1000 E=8 K=1 renorm=0 weights      max_abs_err=7.12e-08
+  [PASS] v1 fp32 ties -> smallest ids                 bitwise equal
+  [PASS] v1 fp32 ties weights == 1/K                  max_abs_err=0.00e+00
+  [PASS] v1 fp32 logits ~+1e+04 ids                   bitwise equal
+  [PASS] v1 fp32 logits ~+1e+04 weights               max_abs_err=1.58e-07
+  [PASS] v1 fp32 logits ~-1e+04 ids                   bitwise equal
+  [PASS] v1 fp32 logits ~-1e+04 weights               max_abs_err=1.92e-07
+  [PASS] v1 fp32 misaligned base ids                  bitwise equal
+  [PASS] v1 fp32 misaligned base weights              max_abs_err=6.80e-08
+  [PASS] v1 fp32 out dtypes fp32/int32                bitwise equal
+  --- v1 bf16 ---
+  [PASS] v1 bf16 T=1 E=8 K=2 renorm=1 ids             bitwise equal
+  [PASS] v1 bf16 T=1 E=8 K=2 renorm=1 weights         max_abs_err=3.83e-08
+  [PASS] v1 bf16 T=1 E=8 K=2 renorm=0 ids             bitwise equal
+  [PASS] v1 bf16 T=1 E=8 K=2 renorm=0 weights         max_abs_err=1.23e-08
+  [PASS] v1 bf16 T=7 E=16 K=4 renorm=1 ids            bitwise equal
+  [PASS] v1 bf16 T=7 E=16 K=4 renorm=1 weights        max_abs_err=5.38e-08
+  [PASS] v1 bf16 T=7 E=16 K=4 renorm=0 ids            bitwise equal
+  [PASS] v1 bf16 T=7 E=16 K=4 renorm=0 weights        max_abs_err=2.39e-08
+  [PASS] v1 bf16 T=33 E=60 K=6 renorm=1 ids           bitwise equal
+  [PASS] v1 bf16 T=33 E=60 K=6 renorm=1 weights       max_abs_err=5.03e-08
+  [PASS] v1 bf16 T=33 E=60 K=6 renorm=0 ids           bitwise equal
+  [PASS] v1 bf16 T=33 E=60 K=6 renorm=0 weights       max_abs_err=1.86e-08
+  [PASS] v1 bf16 T=64 E=64 K=8 renorm=1 ids           bitwise equal
+  [PASS] v1 bf16 T=64 E=64 K=8 renorm=1 weights       max_abs_err=3.58e-08
+  [PASS] v1 bf16 T=64 E=64 K=8 renorm=0 ids           bitwise equal
+  [PASS] v1 bf16 T=64 E=64 K=8 renorm=0 weights       max_abs_err=1.83e-08
+  [PASS] v1 bf16 T=100 E=128 K=8 renorm=1 ids         bitwise equal
+  [PASS] v1 bf16 T=100 E=128 K=8 renorm=1 weights     max_abs_err=3.41e-08
+  [PASS] v1 bf16 T=100 E=128 K=8 renorm=0 ids         bitwise equal
+  [PASS] v1 bf16 T=100 E=128 K=8 renorm=0 weights     max_abs_err=9.72e-09
+  [PASS] v1 bf16 T=5 E=160 K=6 renorm=1 ids           bitwise equal
+  [PASS] v1 bf16 T=5 E=160 K=6 renorm=1 weights       max_abs_err=3.63e-08
+  [PASS] v1 bf16 T=5 E=160 K=6 renorm=0 ids           bitwise equal
+  [PASS] v1 bf16 T=5 E=160 K=6 renorm=0 weights       max_abs_err=7.79e-09
+  [PASS] v1 bf16 T=256 E=256 K=8 renorm=1 ids         bitwise equal
+  [PASS] v1 bf16 T=256 E=256 K=8 renorm=1 weights     max_abs_err=4.74e-08
+  [PASS] v1 bf16 T=256 E=256 K=8 renorm=0 ids         bitwise equal
+  [PASS] v1 bf16 T=256 E=256 K=8 renorm=0 weights     max_abs_err=1.02e-08
+  [PASS] v1 bf16 T=3 E=32 K=32 renorm=1 ids           bitwise equal
+  [PASS] v1 bf16 T=3 E=32 K=32 renorm=1 weights       max_abs_err=2.35e-08
+  [PASS] v1 bf16 T=3 E=32 K=32 renorm=0 ids           bitwise equal
+  [PASS] v1 bf16 T=3 E=32 K=32 renorm=0 weights       max_abs_err=9.20e-09
+  [PASS] v1 bf16 T=1000 E=8 K=1 renorm=1 ids          bitwise equal
+  [PASS] v1 bf16 T=1000 E=8 K=1 renorm=1 weights      max_abs_err=0.00e+00
+  [PASS] v1 bf16 T=1000 E=8 K=1 renorm=0 ids          bitwise equal
+  [PASS] v1 bf16 T=1000 E=8 K=1 renorm=0 weights      max_abs_err=1.04e-07
+  [PASS] v1 bf16 ties -> smallest ids                 bitwise equal
+  [PASS] v1 bf16 ties weights == 1/K                  max_abs_err=0.00e+00
+  [PASS] v1 bf16 logits ~+1e+04 ids                   bitwise equal
+  [PASS] v1 bf16 logits ~+1e+04 weights               max_abs_err=6.39e-09
+  [PASS] v1 bf16 logits ~-1e+04 ids                   bitwise equal
+  [PASS] v1 bf16 logits ~-1e+04 weights               max_abs_err=4.58e-10
+  [PASS] v1 bf16 misaligned base ids                  bitwise equal
+  [PASS] v1 bf16 misaligned base weights              max_abs_err=4.19e-08
+  [PASS] v1 bf16 out dtypes fp32/int32                bitwise equal
+
+=== 非法输入 ===
+  [PASS] CPU tensor                                   正确报错: logits must be a CUDA tensor
+  [PASS] float16（只支持 fp32 / bf16）                     正确报错: logits must be float32 or bfloat16
+  [PASS] non-contiguous                               正确报错: logits must be contiguous
+  [PASS] 1-D                                          正确报错: logits must be 2-D [T, E]
+  [PASS] k > E                                        正确报错: k must be in [1, E]
+  [PASS] k = 0                                        正确报错: k must be in [1, E]
+  [PASS] k > 32                                       正确报错: k must be <= 32
+  [PASS] E > 256                                      正确报错: unsupported shape: E must be in [1, 256]
+  [PASS] version 越界                                   正确报错: version must be in [0, 1]
+
+精度汇总: 189/189 通过
+
+=== 性能 ===
+[T=64, E=256, K=8, fp32]  (热缓存均值 | 冷缓存中位数)
+  topk_softmax v0                    10.3 us |      6.8 GB/s (  2.3% of BW)
+  topk_softmax v0 (cold)              8.2 us |      8.5 GB/s (  2.8% of BW)
+  topk_softmax v1                    10.0 us |      6.9 GB/s (  2.3% of BW)
+  topk_softmax v1 (cold)              8.2 us |      8.5 GB/s (  2.8% of BW)
+  torch softmax+topk+div             57.8 us |      1.2 GB/s (  0.4% of BW)
+[T=64, E=256, K=8, bf16]  (热缓存均值 | 冷缓存中位数)
+  topk_softmax v0                    10.4 us |      3.5 GB/s (  1.2% of BW)
+  topk_softmax v0 (cold)              8.2 us |      4.5 GB/s (  1.5% of BW)
+  topk_softmax v1                    10.5 us |      3.5 GB/s (  1.2% of BW)
+  topk_softmax v1 (cold)              8.2 us |      4.5 GB/s (  1.5% of BW)
+  torch softmax+topk+div             57.0 us |      0.6 GB/s (  0.2% of BW)
+[T=4096, E=128, K=8, fp32]  (热缓存均值 | 冷缓存中位数)
+  topk_softmax v0                    17.2 us |    137.1 GB/s ( 45.7% of BW)
+  topk_softmax v0 (cold)             23.6 us |    100.2 GB/s ( 33.4% of BW)
+  topk_softmax v1                    17.3 us |    136.3 GB/s ( 45.4% of BW)
+  topk_softmax v1 (cold)             22.5 us |    104.7 GB/s ( 34.9% of BW)
+  torch softmax+topk+div             72.6 us |     32.5 GB/s ( 10.8% of BW)
+[T=4096, E=128, K=8, bf16]  (热缓存均值 | 冷缓存中位数)
+  topk_softmax v0                    17.2 us |     76.3 GB/s ( 25.4% of BW)
+  topk_softmax v0 (cold)             21.5 us |     61.0 GB/s ( 20.3% of BW)
+  topk_softmax v1                    18.9 us |     69.2 GB/s ( 23.1% of BW)
+  topk_softmax v1 (cold)             23.6 us |     55.7 GB/s ( 18.6% of BW)
+  torch softmax+topk+div             74.6 us |     17.6 GB/s (  5.9% of BW)
+[T=16384, E=256, K=8, fp32]  (热缓存均值 | 冷缓存中位数)
+  topk_softmax v0                    56.2 us |    317.1 GB/s (105.7% of BW)
+  topk_softmax v0 (cold)            101.4 us |    175.8 GB/s ( 58.6% of BW)
+  topk_softmax v1                    55.8 us |    319.5 GB/s (106.5% of BW)
+  topk_softmax v1 (cold)            101.4 us |    175.8 GB/s ( 58.6% of BW)
+  torch softmax+topk+div            500.5 us |     35.6 GB/s ( 11.9% of BW)
+[T=16384, E=256, K=8, bf16]  (热缓存均值 | 冷缓存中位数)
+  topk_softmax v0                    63.1 us |    149.6 GB/s ( 49.9% of BW)
+  topk_softmax v0 (cold)             71.7 us |    131.7 GB/s ( 43.9% of BW)
+  topk_softmax v1                    54.9 us |    171.7 GB/s ( 57.2% of BW)
+  topk_softmax v1 (cold)             65.5 us |    144.0 GB/s ( 48.0% of BW)
+  torch softmax+topk+div            498.9 us |     18.9 GB/s (  6.3% of BW)

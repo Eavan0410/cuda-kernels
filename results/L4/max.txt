@@ -1,5 +1,4 @@
 GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
-历史记录：从原 L4 合跑日志提取，仅包含 Reduce Max 当时实际执行的检查。
 
 === Max（每个已实现版本） ===
   --- max v0 ---
@@ -84,14 +83,18 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
   [PASS] v3 all negative n=10000                      max_abs_err=0.00e+00
 
 === 非法输入 ===
+  [PASS] CPU tensor                                   正确报错: x must be a CUDA tensor
+  [PASS] float16                                      正确报错: x must be float32
+  [PASS] non-contiguous                               正确报错: x must be contiguous
   [PASS] empty                                        正确报错: x must be non-empty
+  [PASS] version 越界                                   正确报错: version must be in [0, 3]
 
-精度汇总: 77/77 通过
+精度汇总: 81/81 通过
 
 === 性能 ===
 n = 67108864，理论访存 268 MB（带宽 bound）
-  reduce_max v0                    1109.4 us |    242.0 GB/s ( 80.7% of BW)
-  reduce_max v1                     980.6 us |    273.7 GB/s ( 91.2% of BW)
-  reduce_max v2                    1087.1 us |    246.9 GB/s ( 82.3% of BW)
-  reduce_max v3                    1038.7 us |    258.4 GB/s ( 86.1% of BW)
-  torch.max                        1040.6 us |    258.0 GB/s ( 86.0% of BW)
+  max v0                           1085.1 us |    247.4 GB/s ( 82.5% of BW)
+  max v1                            980.4 us |    273.8 GB/s ( 91.3% of BW)
+  max v2                           1085.3 us |    247.3 GB/s ( 82.4% of BW)
+  max v3                           1038.6 us |    258.5 GB/s ( 86.2% of BW)
+  torch.max                        1040.5 us |    258.0 GB/s ( 86.0% of BW)

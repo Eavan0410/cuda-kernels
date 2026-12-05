@@ -1,0 +1,167 @@
+W1205 08:01:16.572000 9947 site-packages/torch/utils/cpp_extension.py:531] There are no g++ version bounds defined for CUDA version 12.8
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== 各种形状（每个已实现版本） ===
+  --- layernorm v0 ---
+  [PASS] v0 shape (3, 1)                              max_abs_err=0.00e+00
+  [PASS] v0 shape (1, 16)                             max_abs_err=1.00e-07
+  [PASS] v0 shape (2, 33)                             max_abs_err=1.62e-07
+  [PASS] v0 shape (4, 127)                            max_abs_err=5.18e-07
+  [PASS] v0 shape (9, 128)                            max_abs_err=4.97e-07
+  [PASS] v0 shape (1000, 128)                         max_abs_err=8.82e-07
+  [PASS] v0 shape (7, 130)                            max_abs_err=4.98e-07
+  [PASS] v0 shape (8, 512)                            max_abs_err=6.78e-07
+  [PASS] v0 shape (16, 2048)                          max_abs_err=1.15e-06
+  [PASS] v0 shape (32, 4096)                          max_abs_err=1.02e-06
+  [PASS] v0 shape (4, 8192)                           max_abs_err=1.12e-06
+  [PASS] v0 shape (5, 10000)                          max_abs_err=1.90e-06
+  [PASS] v0 shape (2, 3, 768)                         max_abs_err=5.28e-07
+  [PASS] v0 shape (1000, 64)                          max_abs_err=1.13e-06
+  --- layernorm v1 ---
+  [PASS] v1 shape (3, 1)                              max_abs_err=0.00e+00
+  [PASS] v1 shape (1, 16)                             max_abs_err=1.63e-07
+  [PASS] v1 shape (2, 33)                             max_abs_err=1.53e-07
+  [PASS] v1 shape (4, 127)                            max_abs_err=4.37e-07
+  [PASS] v1 shape (9, 128)                            max_abs_err=5.96e-07
+  [PASS] v1 shape (1000, 128)                         max_abs_err=1.15e-06
+  [PASS] v1 shape (7, 130)                            max_abs_err=4.90e-07
+  [PASS] v1 shape (8, 512)                            max_abs_err=4.12e-07
+  [PASS] v1 shape (16, 2048)                          max_abs_err=9.56e-07
+  [PASS] v1 shape (32, 4096)                          max_abs_err=1.19e-06
+  [PASS] v1 shape (4, 8192)                           max_abs_err=8.31e-07
+  [PASS] v1 shape (5, 10000)                          max_abs_err=1.34e-06
+  [PASS] v1 shape (2, 3, 768)                         max_abs_err=6.53e-07
+  [PASS] v1 shape (1000, 64)                          max_abs_err=8.02e-07
+  --- layernorm v2 ---
+  [PASS] v2 shape (3, 1)                              max_abs_err=0.00e+00
+  [PASS] v2 shape (1, 16)                             max_abs_err=1.67e-07
+  [PASS] v2 shape (2, 33)                             max_abs_err=7.21e-07
+  [PASS] v2 shape (4, 127)                            max_abs_err=8.33e-07
+  [PASS] v2 shape (9, 128)                            max_abs_err=6.17e-07
+  [PASS] v2 shape (1000, 128)                         max_abs_err=3.68e-06
+  [PASS] v2 shape (7, 130)                            max_abs_err=5.91e-07
+  [PASS] v2 shape (8, 512)                            max_abs_err=7.10e-07
+  [PASS] v2 shape (16, 2048)                          max_abs_err=4.45e-06
+  [PASS] v2 shape (32, 4096)                          max_abs_err=4.60e-06
+  [PASS] v2 shape (4, 8192)                           max_abs_err=9.06e-07
+  [PASS] v2 shape (5, 10000)                          max_abs_err=4.66e-06
+  [PASS] v2 shape (2, 3, 768)                         max_abs_err=7.46e-07
+  [PASS] v2 shape (1000, 64)                          max_abs_err=2.81e-06
+  --- layernorm v3 ---
+  [PASS] v3 shape (3, 1)                              max_abs_err=0.00e+00
+  [PASS] v3 shape (1, 16)                             max_abs_err=2.85e-07
+  [PASS] v3 shape (2, 33)                             max_abs_err=4.61e-07
+  [PASS] v3 shape (4, 127)                            max_abs_err=5.39e-07
+  [PASS] v3 shape (9, 128)                            max_abs_err=6.26e-07
+  [PASS] v3 shape (1000, 128)                         max_abs_err=1.13e-06
+  [PASS] v3 shape (7, 130)                            max_abs_err=1.47e-06
+  [PASS] v3 shape (8, 512)                            max_abs_err=1.21e-06
+  [PASS] v3 shape (16, 2048)                          max_abs_err=1.28e-06
+  [PASS] v3 shape (32, 4096)                          max_abs_err=1.89e-06
+  [PASS] v3 shape (4, 8192)                           max_abs_err=1.07e-06
+  [PASS] v3 shape (5, 10000)                          max_abs_err=4.51e-06
+  [PASS] v3 shape (2, 3, 768)                         max_abs_err=1.06e-06
+  [PASS] v3 shape (1000, 64)                          max_abs_err=2.52e-06
+
+=== eps / 参考实现自检 ===
+  [PASS] ref vs F.layer_norm (自检)                     max_abs_err=8.70e-07
+  [PASS] v0 eps=1e-6 (8, 1024)                        max_abs_err=7.34e-07
+  [PASS] v0 eps=1e-6 (8, 128)                         max_abs_err=6.34e-07
+  [PASS] v1 eps=1e-6 (8, 1024)                        max_abs_err=9.63e-07
+  [PASS] v1 eps=1e-6 (8, 128)                         max_abs_err=6.23e-07
+  [PASS] v2 eps=1e-6 (8, 1024)                        max_abs_err=1.22e-06
+  [PASS] v2 eps=1e-6 (8, 128)                         max_abs_err=5.97e-07
+  [PASS] v3 eps=1e-6 (8, 1024)                        max_abs_err=3.90e-06
+  [PASS] v3 eps=1e-6 (8, 128)                         max_abs_err=6.00e-07
+
+=== 数值稳定性 ===
+  [PASS] v0 mean≈1000 (16, 4096)                      max_abs_err=2.37e-04
+  [PASS] v0 mean≈1000 (16, 128)                       max_abs_err=1.21e-04
+  [PASS] v0 constant rows (4, 300)                    max_abs_err=0.00e+00
+  [PASS] v0 constant rows (4, 128)                    max_abs_err=0.00e+00
+  [PASS] v1 mean≈1000 (16, 4096)                      max_abs_err=2.37e-04
+  [PASS] v1 mean≈1000 (16, 128)                       max_abs_err=2.53e-04
+  [PASS] v1 constant rows (4, 300)                    max_abs_err=0.00e+00
+  [PASS] v1 constant rows (4, 128)                    max_abs_err=0.00e+00
+  [PASS] v2 mean≈1000 (16, 4096)                      max_abs_err=1.07e-04
+  [PASS] v2 mean≈1000 (16, 128)                       max_abs_err=9.29e-05
+  [PASS] v2 constant rows (4, 300)                    max_abs_err=0.00e+00
+  [PASS] v2 constant rows (4, 128)                    max_abs_err=0.00e+00
+  [PASS] v3 mean≈1000 (16, 4096)                      max_abs_err=1.14e-04
+  [PASS] v3 mean≈1000 (16, 128)                       max_abs_err=1.22e-04
+  [PASS] v3 constant rows (4, 300)                    max_abs_err=0.00e+00
+  [PASS] v3 constant rows (4, 128)                    max_abs_err=0.00e+00
+
+=== 未对齐输入 ===
+  [PASS] v0 unaligned x (9, 128)                      max_abs_err=3.85e-07
+  [PASS] v0 unaligned weight (9, 128)                 max_abs_err=4.32e-07
+  [PASS] v0 unaligned bias (9, 128)                   max_abs_err=4.79e-07
+  [PASS] v0 unaligned x (7, 130)                      max_abs_err=8.82e-07
+  [PASS] v0 unaligned weight (7, 130)                 max_abs_err=3.92e-07
+  [PASS] v0 unaligned bias (7, 130)                   max_abs_err=7.00e-07
+  [PASS] v0 unaligned x (4, 1024)                     max_abs_err=6.88e-07
+  [PASS] v0 unaligned weight (4, 1024)                max_abs_err=9.77e-07
+  [PASS] v0 unaligned bias (4, 1024)                  max_abs_err=6.71e-07
+  [PASS] v1 unaligned x (9, 128)                      max_abs_err=5.07e-07
+  [PASS] v1 unaligned weight (9, 128)                 max_abs_err=6.40e-07
+  [PASS] v1 unaligned bias (9, 128)                   max_abs_err=3.90e-07
+  [PASS] v1 unaligned x (7, 130)                      max_abs_err=5.07e-07
+  [PASS] v1 unaligned weight (7, 130)                 max_abs_err=4.78e-07
+  [PASS] v1 unaligned bias (7, 130)                   max_abs_err=7.44e-07
+  [PASS] v1 unaligned x (4, 1024)                     max_abs_err=6.75e-07
+  [PASS] v1 unaligned weight (4, 1024)                max_abs_err=7.43e-07
+  [PASS] v1 unaligned bias (4, 1024)                  max_abs_err=8.03e-07
+  [PASS] v2 unaligned x (9, 128)                      max_abs_err=8.86e-07
+  [PASS] v2 unaligned weight (9, 128)                 max_abs_err=1.87e-06
+  [PASS] v2 unaligned bias (9, 128)                   max_abs_err=1.60e-06
+  [PASS] v2 unaligned x (7, 130)                      max_abs_err=6.77e-07
+  [PASS] v2 unaligned weight (7, 130)                 max_abs_err=7.79e-07
+  [PASS] v2 unaligned bias (7, 130)                   max_abs_err=6.20e-07
+  [PASS] v2 unaligned x (4, 1024)                     max_abs_err=1.54e-06
+  [PASS] v2 unaligned weight (4, 1024)                max_abs_err=1.07e-06
+  [PASS] v2 unaligned bias (4, 1024)                  max_abs_err=5.26e-07
+  [PASS] v3 unaligned x (9, 128)                      max_abs_err=8.83e-07
+  [PASS] v3 unaligned weight (9, 128)                 max_abs_err=6.22e-07
+  [PASS] v3 unaligned bias (9, 128)                   max_abs_err=4.04e-07
+  [PASS] v3 unaligned x (7, 130)                      max_abs_err=5.73e-07
+  [PASS] v3 unaligned weight (7, 130)                 max_abs_err=1.18e-06
+  [PASS] v3 unaligned bias (7, 130)                   max_abs_err=1.02e-06
+  [PASS] v3 unaligned x (4, 1024)                     max_abs_err=6.71e-07
+  [PASS] v3 unaligned weight (4, 1024)                max_abs_err=7.89e-07
+  [PASS] v3 unaligned bias (4, 1024)                  max_abs_err=7.34e-07
+
+=== 非法输入 ===
+  [PASS] CPU tensor                                   正确报错: all inputs must be CUDA tensors
+  [PASS] float16                                      正确报错: all inputs must be float32
+  [PASS] weight 长度不对                                  正确报错: weight must be 1-D with size x.size(-1)
+  [PASS] bias 长度不对                                    正确报错: bias must be 1-D with size x.size(-1)
+  [PASS] non-contiguous                               正确报错: all inputs must be contiguous
+  [PASS] version 越界                                   正确报错: LayerNorm version 4 is not implemented
+
+精度汇总: 123/123 通过
+
+=== 性能 ===
+[M=262144, N=128]
+  LayerNorm v0                     2499.4 us |    107.4 GB/s ( 35.8% of BW)
+  LayerNorm v1                     1711.8 us |    156.8 GB/s ( 52.3% of BW)
+  LayerNorm v2                     1153.0 us |    232.8 GB/s ( 77.6% of BW)
+  LayerNorm v3                     1133.8 us |    236.8 GB/s ( 78.9% of BW)
+  F.layer_norm                     1288.0 us |    208.4 GB/s ( 69.5% of BW)
+[M=4096, N=4096]
+  LayerNorm v0                      562.5 us |    238.7 GB/s ( 79.6% of BW)
+  LayerNorm v1                      562.3 us |    238.7 GB/s ( 79.6% of BW)
+  LayerNorm v2                      792.8 us |    169.3 GB/s ( 56.4% of BW)
+  LayerNorm v3                      792.1 us |    169.5 GB/s ( 56.5% of BW)
+  F.layer_norm                      567.1 us |    236.7 GB/s ( 78.9% of BW)
+[M=32768, N=768]
+  LayerNorm v0                      853.4 us |    235.9 GB/s ( 78.6% of BW)
+  LayerNorm v1                      855.3 us |    235.4 GB/s ( 78.5% of BW)
+  LayerNorm v2                      869.6 us |    231.5 GB/s ( 77.2% of BW)
+  LayerNorm v3                      869.2 us |    231.6 GB/s ( 77.2% of BW)
+  F.layer_norm                      855.1 us |    235.5 GB/s ( 78.5% of BW)
+[M=4096, N=8192]
+  LayerNorm v0                     1131.2 us |    237.4 GB/s ( 79.1% of BW)
+  LayerNorm v1                     1129.8 us |    237.7 GB/s ( 79.2% of BW)
+  LayerNorm v2                     1748.3 us |    153.6 GB/s ( 51.2% of BW)
+  LayerNorm v3                     1747.9 us |    153.6 GB/s ( 51.2% of BW)
+  F.layer_norm                     1370.7 us |    195.9 GB/s ( 65.3% of BW)

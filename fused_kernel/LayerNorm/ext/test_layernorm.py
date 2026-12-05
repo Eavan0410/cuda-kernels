@@ -62,7 +62,7 @@ def test_shapes(ck):
 
 
 def test_eps_and_torch(ck):
-    # 和 PyTorch 官方算子对一次（确认参考实现与 PyTorch 的语义一致）
+    # 和 PyTorch 官方算子对一次（确认参考实现的语义没写错）
     x, w, b = make((8, 1024))
     ck.close("ref vs F.layer_norm (自检)", F.layer_norm(x, (1024,), w, b, EPS), ref_layernorm(x, w, b), ATOL, RTOL)
     for v in versions():
@@ -90,7 +90,7 @@ def test_stability(ck):
 
 
 def test_unaligned(ck):
-    # float4 版本必须先判断对齐；未对齐时应使用标量读取
+    # float4 版本必须先判断对齐；不对齐时应走标量路径，而不是读错或崩
     for v in versions():
         for shape in [(9, 128), (7, 130), (4, 1024)]:
             x, w, b = make(shape)
@@ -112,7 +112,9 @@ def test_invalid(ck):
 
 # ---------------- 性能 ----------------
 def perf():
-    for M, N in [(16384, 128), (4096, 4096), (16384, 768), (1024, 8192)]:
+    # 形状选择：读 + 写的总字节数都在 ~100 MB 以上，远大于 L4 的 48 MB L2，
+    # 否则热缓存计时测到的是 L2 带宽（会出现 >100% of BW 的假数字）
+    for M, N in [(262144, 128), (4096, 4096), (32768, 768), (4096, 8192)]:
         x, w, b = make((M, N))
         bytes_moved = (2 * M * N + 2 * N) * 4  # 读 x + 写 out + 读 weight/bias
         print(f"[M={M}, N={N}]")

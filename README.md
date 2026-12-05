@@ -2,79 +2,80 @@
 
 English · [简体中文](README.zh-CN.md)
 
-This branch contains nine operators. Development kernels and standalone examples are on [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip).
+Hand-written CUDA kernels for common LLM operators, each one bound to PyTorch, checked against a float64 reference, and improved over several versions. Every kernel is analysed with a roofline estimate first and then checked with Nsight Compute. All numbers below were measured on an NVIDIA L4 (sm_89, 300 GB/s, 48 MB L2).
 
-Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch reference sets the accuracy bar, the host and kernel code is bound to PyTorch with pybind11, each kernel is improved over several versions, and performance is checked against both a Roofline estimate and Nsight Compute. All numbers were measured on an NVIDIA L4.
+## Results
 
-Some kernels extend my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3). This is noted below and in each operator's `RESULTS.md`.
+### Memory-bound operators (fp32)
 
-## Results (NVIDIA L4, fp32)
+Bandwidth utilization = minimum bytes moved ÷ kernel time ÷ 300 GB/s. Each of these benchmarks moves at least 134 MB, so the data cannot stay in the 48 MB L2.
 
-| Operator | Best version | Result | Baseline |
-| --- | --- | --- | --- |
-| [Sum](reduction/sum/ext/RESULTS.md) | v1 warp shuffle | **90.2%** of peak bandwidth (ncu DRAM throughput 97.8%) | `torch.sum` 86.0% |
-| [Max](reduction/max/ext/RESULTS.md) | v1 warp shuffle | **91.2%** of peak bandwidth | `torch.max` 86.0% |
-| [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | **83.1%** of peak bandwidth | `torch.add` 78.7% |
-| [SGEMM](matmul/sgemm/README.md) | v2 2×2 register blocking | **31.7%** of cuBLAS at 1024³, **65.1%** at K=32 | cuBLAS (TF32 off) |
-| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0 | non-causal FP32 with online softmax, without storing the S×S score matrix | PyTorch SDPA |
+| Operator | Best version | Shape (rows × N) | Bandwidth | PyTorch baseline |
+| --- | --- | --- | --- | --- |
+| [Sum](reduction/sum/ext/RESULTS.md) | v1, warp shuffle | 2²⁶ elements | **91.2%** (ncu DRAM throughput 97.8%) | `torch.sum` 86.0% |
+| [Max](reduction/max/ext/RESULTS.md) | v1, warp shuffle | 2²⁶ elements | **91.3%** | `torch.max` 86.0% |
+| [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | 2²⁶ elements | **83.1%** | `torch.add` 78.6% |
+| [RMSNorm](fused_kernel/RMSNorm/ext/RESULTS.md) | v1, one block per row | 4096 × 8192 | **79.7%** | `F.rms_norm` 63.1% |
+| | v3, one warp per row | 262144 × 128 | **79.2%** | `F.rms_norm` 77.7% |
+| [LayerNorm](fused_kernel/LayerNorm/ext/RESULTS.md) | v1, one block per row | 4096 × 8192 | **79.2%** | `F.layer_norm` 65.3% |
+| | v3, warp Welford | 262144 × 128 | **78.9%** | `F.layer_norm` 69.5% |
+| [Softmax](reduction/softmax/ext/RESULTS.md) | v0, one block per row | 4096 × 4096 | **79.6%** | `torch.softmax` 78.0% |
+| | v2, online softmax | 262144 × 128 | **78.2%** | `torch.softmax` 77.3% |
 
-Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
+About 80% is close to the practical limit on the L4 for kernels that read and write the same amount of data; PyTorch's own kernels stop at the same level. Sum and Max go higher because they only read.
 
-## Implemented operators
+RMSNorm is about 3.5× faster than the usual multi-kernel PyTorch version (`x * rsqrt(mean(x²) + eps) * w`), which reaches 22–23%.
 
-| Operator | Status |
+### Other operators
+
+| Operator | Result |
 | --- | --- |
-| [Vector Add](elementwise/vec_add/ext/) | V0–V1, vectorized loads in V1 |
-| [FlashAttention](fused_kernel/flashattention/README.md) | Non-causal FP32 V0; V1 unimplemented |
-| [SGEMM](matmul/sgemm/README.md) | V0–V2; float4 and ping-pong buffering unimplemented |
-| [MoE top-k softmax](moe/topk_softmax/ext/) | V0–V1; L4 benchmarks pending |
-| [Sum](reduction/sum/README.md) | V0–V3 |
-| [Max](reduction/max/README.md) | V0–V3 |
-| [Softmax](reduction/softmax/ext/) | V0–V2; V1/V2 pending L4 validation |
-| [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward; L4 benchmarks pending |
-| [LayerNorm](fused_kernel/LayerNorm/ext/) | V0–V3, FP32 forward; L4 validation pending |
+| [MoE top-k softmax](moe/topk_softmax/ext/RESULTS.md) | Fused softmax + top-k + renormalize in one warp per token, fp32 and bf16. 9.0× faster than PyTorch `softmax → topk → div` (55.8 us vs 500.5 us, T = 16384, E = 256, k = 8, both warm cache) |
+| [SGEMM](matmul/sgemm/README.md) | v2 (shared-memory tiling + 2×2 register blocking): 33% of cuBLAS at 1024³; 60.8% bandwidth on the memory-bound shape M = N = 4096, K = 32. ncu shows the 32×32 tiles make it DRAM-bound at 4096³ (94% DRAM throughput), so the next step is larger tiles |
+| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0: online softmax without storing the S × S score matrix; correct, not tuned yet (ncu shows it is L1-bound) |
 
-## Inside each `ext/`
+What each version changes, and the ncu numbers, are in each operator's `RESULTS.md` or `README.md`. Raw logs are in [results/L4](results/L4/).
 
-| File | Purpose |
+## How each kernel is built
+
+1. Write a float64 PyTorch reference and the tests first: odd sizes and tails, unaligned pointers, large or constant inputs, and invalid arguments.
+2. Write the host launcher and the kernel, and bind them to PyTorch with pybind11. Several versions live side by side and are selected with `version=`.
+3. Estimate the bound with a roofline calculation, then check it with Nsight Compute (`--clock-control none`, so ncu timing matches the benchmark).
+4. Benchmark every version against PyTorch with CUDA events (10 warm-up runs, mean of 100 runs). `benchmark_cold` in `common/bench_utils.py` flushes L2 before each run for small, latency-sensitive shapes.
+
+## Layout
+
+| Path | Contents |
 | --- | --- |
-| `kernel.cu` | kernels for each version (`xxx_v0`, `xxx_v1`, ...) and the host launcher that picks one by `version` |
-| `kernel.h` | launcher declaration and number of versions |
-| `bindings.cpp` | input checks (`TORCH_CHECK`) and the pybind11 binding; choose a version with `version=` |
-| `setup.py` | builds the Python module (sm_86 + sm_89, with `-lineinfo`) |
-| `test_*.py` | float64 reference, accuracy tests (tails, numerical edge cases, bad inputs), and a timing table for all versions |
-| `RESULTS.md` | setup, per-version numbers, ncu metrics and notes |
+| `common/bench_utils.py` | shared helpers: GPU peak table, timing, accuracy checks, version selection |
+| `<category>/<operator>/ext/` | `kernel.cu`, `kernel.h`, `bindings.cpp`, `setup.py`, `test_*.py` for one operator |
+| `tools/run_all_l4.sh` | builds and tests every operator, then runs ncu on three kernels; output in `results/L4/` |
+| `tools/ncu_one.py` | runs one version of one operator, for ncu |
 
 ## Quick start
 
 Needs CUDA 12.8 and a matching PyTorch (2.9.0+cu128 here).
 
 ```bash
-cd matmul/sgemm/ext
+cd fused_kernel/RMSNorm/ext
 python setup.py build_ext --inplace
-python test_sgemm.py               # all versions; timing only runs if every accuracy check passes
-python test_sgemm.py --quick       # accuracy only
-python test_sgemm.py --version 2   # v2 only
+python test_rmsnorm.py               # accuracy for every version, then timing
+python test_rmsnorm.py --quick       # accuracy only
 ```
 
-The L4 runner builds and tests the listed CUDA operators.
+Most tests also accept `--version k`. To run everything on an L4:
 
 ```bash
-bash tools/run_all_l4.sh            # output in results/L4/
-bash tools/run_all_l4.sh --no-ncu
+bash tools/run_all_l4.sh             # add --no-ncu to skip profiling
 ```
 
-In `results/L4/`, the `ncu_*.txt` files without `_noclock` were captured before `--clock-control none` was added, so ncu locked the SM clock at about 800 MHz; their percentages are fine, their durations are not comparable with the benchmark.
+## Next
 
-Profiling one version with ncu (`--clock-control none` keeps the normal clocks, so the timing matches the benchmark):
-
-```bash
-sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v1 \
-  --launch-skip 1 --launch-count 1 --section SpeedOfLight --section MemoryWorkloadAnalysis \
-  $(which python) tools/ncu_one.py sum 1
-```
+- Memory-bound GEMM shapes (M = 16, N = K = 4096 and K = 32) to about 80% bandwidth
+- Fused residual add + RMSNorm
+- Pick the RMSNorm / LayerNorm / Softmax kernel by row length; bf16 and fp16 through templates
 
 ## Credits
 
-- SGEMM v1/v2 and FlashAttention v0 are ported from my own Columbia COMS 6998 HPML HW3 (Part A matmul, Part C2 tiled attention), changed to raw-pointer / multi-head / fp32 interfaces and added to the shared tests.
-- The L4 memory bandwidth of 300 GB/s comes from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).
+- SGEMM v1/v2 and FlashAttention v0 are ported from my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3, Part A matmul and Part C2 tiled attention), then changed to raw-pointer, multi-head, fp32 interfaces and added to the shared tests.
+- The L4 bandwidth of 300 GB/s is from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).

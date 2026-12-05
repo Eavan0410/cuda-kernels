@@ -1,22 +1,24 @@
-==PROF== Connected to process 8669 (/home/<redacted>/miniforge3/envs/hw/bin/python3.11)
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 3392 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
 ==PROF== Profiling "flash_attn_v0": 0%....50%....100% - 10 passes
-==PROF== Disconnected from process 8669
-[8669] python3.11@127.0.0.1
+==PROF== Disconnected from process 3392
+[3392] python3.11@127.0.0.1
   flash_attn_v0(const float *, const float *, const float *, float *, int, int, float) (1024, 32, 1)x(64, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
     Section: GPU Speed Of Light Throughput
     ----------------------- ----------- ------------
     Metric Name             Metric Unit Metric Value
     ----------------------- ----------- ------------
     DRAM Frequency                  Ghz         6.24
-    SM Frequency                    Mhz       806.75
-    Elapsed Cycles                cycle     42576886
-    Memory Throughput                 %        95.28
-    DRAM Throughput                   %         0.23
-    Duration                         ms        52.35
-    L1/TEX Cache Throughput           %        95.74
-    L2 Cache Throughput               %        24.79
-    SM Active Cycles              cycle  42042864.28
-    Compute (SM) Throughput           %        18.70
+    SM Frequency                    Ghz         2.04
+    Elapsed Cycles                cycle     42243691
+    Memory Throughput                 %        95.20
+    DRAM Throughput                   %         0.57
+    Duration                         ms        20.71
+    L1/TEX Cache Throughput           %        95.79
+    L2 Cache Throughput               %        28.33
+    SM Active Cycles              cycle  42023770.91
+    Compute (SM) Throughput           %        18.68
     ----------------------- ----------- ------------
 
     INF   This workload is utilizing greater than 80.0% of the available compute or memory performance of the device.   
@@ -34,7 +36,7 @@
     SM Busy                        %         9.07
     -------------------- ----------- ------------
 
-    OPT   Est. Local Speedup: 94.58%                                                                                    
+    OPT   Est. Local Speedup: 94.57%                                                                                    
           All compute pipelines are under-utilized. Either this workload is very small or it doesn't issue enough warps 
           per scheduler. Check the Launch Statistics and Scheduler Statistics sections for further details.             
 
@@ -42,15 +44,15 @@
     ---------------------------- ----------- ------------
     Metric Name                  Metric Unit Metric Value
     ---------------------------- ----------- ------------
-    Memory Throughput                Mbyte/s       675.57
-    Mem Busy                               %        95.28
-    Max Bandwidth                          %        19.80
-    L1/TEX Hit Rate                        %        82.99
+    Memory Throughput                Gbyte/s         1.70
+    Mem Busy                               %        95.20
+    Max Bandwidth                          %        22.83
+    L1/TEX Hit Rate                        %        83.18
     L2 Compression Success Rate            %            0
     L2 Compression Ratio                                0
     L2 Compression Input Sectors      sector            0
-    L2 Hit Rate                            %        99.48
-    Mem Pipes Busy                         %        18.70
+    L2 Hit Rate                            %       100.12
+    Mem Pipes Busy                         %        18.68
     ---------------------------- ----------- ------------
 
     Section: Launch Statistics
@@ -84,7 +86,7 @@
     Block Limit Warps                     block           24
     Theoretical Active Warps per SM        warp           40
     Theoretical Occupancy                     %        83.33
-    Achieved Occupancy                        %        82.15
-    Achieved Active Warps Per SM           warp        39.43
+    Achieved Occupancy                        %        82.09
+    Achieved Active Warps Per SM           warp        39.40
     ------------------------------- ----------- ------------
 

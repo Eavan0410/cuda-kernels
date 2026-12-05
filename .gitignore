@@ -74,3 +74,8 @@ build/
 __pycache__/
 build.log
 .DS_Store
+
+# local scratch
+_to_delete/
+*.png
+!**/assets/*.png

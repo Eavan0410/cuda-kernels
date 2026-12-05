@@ -1,0 +1,102 @@
+W1205 08:25:22.185000 1279 site-packages/torch/utils/cpp_extension.py:531] There are no g++ version bounds defined for CUDA version 12.8
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== 各种形状 ===
+  [PASS] v0 shape (3, 1)                              max_abs_err=6.90e-09
+  [PASS] v1 shape (3, 1)                              max_abs_err=6.90e-09
+  [PASS] v2 shape (3, 1)                              max_abs_err=6.90e-09
+  [PASS] v3 shape (3, 1)                              max_abs_err=6.90e-09
+  [PASS] v0 shape (1, 16)                             max_abs_err=3.23e-08
+  [PASS] v1 shape (1, 16)                             max_abs_err=3.23e-08
+  [PASS] v2 shape (1, 16)                             max_abs_err=3.23e-08
+  [PASS] v3 shape (1, 16)                             max_abs_err=3.23e-08
+  [PASS] v0 shape (2, 33)                             max_abs_err=3.43e-07
+  [PASS] v1 shape (2, 33)                             max_abs_err=3.43e-07
+  [PASS] v2 shape (2, 33)                             max_abs_err=3.43e-07
+  [PASS] v3 shape (2, 33)                             max_abs_err=3.43e-07
+  [PASS] v0 shape (4, 127)                            max_abs_err=3.79e-07
+  [PASS] v1 shape (4, 127)                            max_abs_err=3.79e-07
+  [PASS] v2 shape (4, 127)                            max_abs_err=3.79e-07
+  [PASS] v3 shape (4, 127)                            max_abs_err=3.79e-07
+  [PASS] v0 shape (9, 128)                            max_abs_err=5.07e-07
+  [PASS] v1 shape (9, 128)                            max_abs_err=5.07e-07
+  [PASS] v2 shape (9, 128)                            max_abs_err=5.07e-07
+  [PASS] v3 shape (9, 128)                            max_abs_err=5.07e-07
+  [PASS] v0 shape (8, 512)                            max_abs_err=5.88e-07
+  [PASS] v1 shape (8, 512)                            max_abs_err=5.88e-07
+  [PASS] v2 shape (8, 512)                            max_abs_err=6.34e-07
+  [PASS] v3 shape (8, 512)                            max_abs_err=6.34e-07
+  [PASS] v0 shape (16, 2048)                          max_abs_err=8.19e-07
+  [PASS] v1 shape (16, 2048)                          max_abs_err=8.19e-07
+  [PASS] v2 shape (16, 2048)                          max_abs_err=8.19e-07
+  [PASS] v3 shape (16, 2048)                          max_abs_err=8.19e-07
+  [PASS] v0 shape (32, 4096)                          max_abs_err=1.01e-06
+  [PASS] v1 shape (32, 4096)                          max_abs_err=1.01e-06
+  [PASS] v2 shape (32, 4096)                          max_abs_err=1.01e-06
+  [PASS] v3 shape (32, 4096)                          max_abs_err=1.01e-06
+  [PASS] v0 shape (8, 8192)                           max_abs_err=1.03e-06
+  [PASS] v1 shape (8, 8192)                           max_abs_err=1.03e-06
+  [PASS] v2 shape (8, 8192)                           max_abs_err=7.94e-07
+  [PASS] v3 shape (8, 8192)                           max_abs_err=7.94e-07
+  [PASS] v0 shape (5, 10000)                          max_abs_err=1.29e-06
+  [PASS] v1 shape (5, 10000)                          max_abs_err=1.29e-06
+  [PASS] v2 shape (5, 10000)                          max_abs_err=1.29e-06
+  [PASS] v3 shape (5, 10000)                          max_abs_err=1.29e-06
+  [PASS] v0 shape (2, 3, 1536)                        max_abs_err=7.29e-07
+  [PASS] v1 shape (2, 3, 1536)                        max_abs_err=7.29e-07
+  [PASS] v2 shape (2, 3, 1536)                        max_abs_err=7.29e-07
+  [PASS] v3 shape (2, 3, 1536)                        max_abs_err=7.29e-07
+  [PASS] v0 shape (1000, 64)                          max_abs_err=9.00e-07
+  [PASS] v1 shape (1000, 64)                          max_abs_err=9.00e-07
+  [PASS] v2 shape (1000, 64)                          max_abs_err=8.61e-07
+  [PASS] v3 shape (1000, 64)                          max_abs_err=8.61e-07
+
+=== 未对齐输入与权重 ===
+  [PASS] v2 unaligned input                           max_abs_err=4.71e-07
+  [PASS] v3 unaligned input                           max_abs_err=4.71e-07
+  [PASS] v2 unaligned weight                          max_abs_err=6.37e-07
+  [PASS] v3 unaligned weight                          max_abs_err=6.37e-07
+
+=== eps / 数值范围 / 自检 ===
+  [PASS] eps=1e-5                                     max_abs_err=8.63e-07
+  [PASS] small x (eps 起作用)                            max_abs_err=3.81e-07
+  [PASS] large x (×1e3)                               max_abs_err=8.30e-07
+  [PASS] ref vs F.rms_norm (自检)                       max_abs_err=7.64e-07
+
+=== 非法输入 ===
+  [PASS] CPU tensor                                   正确报错: all inputs must be CUDA tensors
+  [PASS] weight 长度不对                                  正确报错: weight must be 1-D with size x.size(-1)
+  [PASS] float16                                      正确报错: all inputs must be float32
+  [PASS] version 越界                                   正确报错: RMSNorm version 4 is not implemented
+
+精度汇总: 60/60 通过
+
+=== 性能 ===
+[M=262144, N=128]
+  RMSNorm v0                       1498.7 us |    179.1 GB/s ( 59.7% of BW)
+  RMSNorm v1                       1207.7 us |    222.3 GB/s ( 74.1% of BW)
+  RMSNorm v2                       1142.1 us |    235.0 GB/s ( 78.3% of BW)
+  RMSNorm v3                       1129.1 us |    237.7 GB/s ( 79.2% of BW)
+  PyTorch 写法(多 kernel)             3997.2 us |     67.2 GB/s ( 22.4% of BW)
+  F.rms_norm                       1151.8 us |    233.1 GB/s ( 77.7% of BW)
+[M=4096, N=4096]
+  RMSNorm v0                        566.1 us |    237.1 GB/s ( 79.0% of BW)
+  RMSNorm v1                        565.8 us |    237.2 GB/s ( 79.1% of BW)
+  RMSNorm v2                        766.4 us |    175.2 GB/s ( 58.4% of BW)
+  RMSNorm v3                        766.4 us |    175.1 GB/s ( 58.4% of BW)
+  PyTorch 写法(多 kernel)             1940.2 us |     69.2 GB/s ( 23.1% of BW)
+  F.rms_norm                        571.2 us |    235.0 GB/s ( 78.3% of BW)
+[M=16384, N=1536]
+  RMSNorm v0                        856.2 us |    235.1 GB/s ( 78.4% of BW)
+  RMSNorm v1                        857.1 us |    234.9 GB/s ( 78.3% of BW)
+  RMSNorm v2                        878.8 us |    229.1 GB/s ( 76.4% of BW)
+  RMSNorm v3                        879.4 us |    228.9 GB/s ( 76.3% of BW)
+  PyTorch 写法(多 kernel)             3008.4 us |     66.9 GB/s ( 22.3% of BW)
+  F.rms_norm                        853.2 us |    236.0 GB/s ( 78.7% of BW)
+[M=4096, N=8192]
+  RMSNorm v0                       1122.3 us |    239.2 GB/s ( 79.7% of BW)
+  RMSNorm v1                       1122.6 us |    239.2 GB/s ( 79.7% of BW)
+  RMSNorm v2                       1682.6 us |    159.6 GB/s ( 53.2% of BW)
+  RMSNorm v3                       1681.8 us |    159.6 GB/s ( 53.2% of BW)
+  PyTorch 写法(多 kernel)             3989.4 us |     67.3 GB/s ( 22.4% of BW)
+  F.rms_norm                       1418.5 us |    189.3 GB/s ( 63.1% of BW)

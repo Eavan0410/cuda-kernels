@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在 L4 上：编译所有 CUDA ext → 跑所有测试 → 用 Nsight Compute 分析三个代表性 kernel。
+# 在 L4 上：编译所有 CUDA ext → 运行各算子的测试→ 用 Nsight Compute 分析三个代表性 kernel。
 # 用法（仓库根目录，conda env hw 已激活）：
 #   bash tools/run_all_l4.sh            # 全部
 #   bash tools/run_all_l4.sh --no-ncu   # 跳过 ncu
@@ -10,7 +10,7 @@ OUT="$ROOT/results/L4"
 mkdir -p "$OUT"
 cd "$ROOT"
 
-# 名字|目录|测试脚本|是否需要 setup.py 编译（CUDA ext = yes，Triton = no）
+# 名字|目录|测试脚本|是否需要 setup.py 编译（yes / no）
 EXTS=(
   "vec_add|elementwise/vec_add/ext|test_vec_add.py|yes"
   "sum|reduction/sum/ext|test_sum.py|yes"
@@ -50,15 +50,25 @@ NCU="$(command -v ncu)"
 PY="$(command -v python)"
 # --clock-control none：不锁频，ncu 的耗时 / 带宽才能和 benchmark 对得上（默认会锁在 ~800 MHz 基础频率）
 SECTIONS="--section SpeedOfLight --section MemoryWorkloadAnalysis --section ComputeWorkloadAnalysis --section Occupancy --section LaunchStats"
-run_ncu () {   # $1 = op  $2 = version  $3 = kernel 名（regex）
+run_ncu () {   # $1 = op  $2 = version  $3 = kernel 名（regex）  [$4 $5 = M N，可选]
+  local op=$1 ver=$2 kern=$3 suffix=""
+  shift 3
+  [ $# -ge 2 ] && suffix="_${1}x${2}"
   echo
-  echo "================ ncu: $1 v$2 ================"
-  sudo -E env "PATH=$PATH" "$NCU" --clock-control none -k "regex:$3" --launch-skip 1 --launch-count 1 $SECTIONS \
-    "$PY" tools/ncu_one.py "$1" "$2" 2>&1 | tee "$OUT/ncu_${1}_v${2}.txt"
+  echo "================ ncu: $op v$ver $* ================"
+  sudo -E env "PATH=$PATH" "$NCU" --clock-control none -k "regex:$kern" --launch-skip 1 --launch-count 1 $SECTIONS \
+    "$PY" tools/ncu_one.py "$op" "$ver" "$@" 2>&1 | tee "$OUT/ncu_${op}_v${ver}${suffix}.txt"
 }
 run_ncu sum 1 "reduce_sum_v1"     # 带宽 bound 的代表
 run_ncu sgemm 2 "sgemm_v2"               # 算力 bound 的代表
 run_ncu flash_attn 0 "flash_attn_v0"
+# 行归一化类：长行用一个 block 一行的版本，短行用一个 warp 一行的版本
+run_ncu rmsnorm 1 "rmsnorm_v1_kernel" 4096 8192
+run_ncu rmsnorm 3 "rmsnorm_v3_kernel" 262144 128
+run_ncu layernorm 1 "layernorm_kernel_v1" 4096 8192
+run_ncu layernorm 3 "layernorm_kernel_v3" 262144 128
+run_ncu softmax 0 "softmax_v0" 4096 4096
+run_ncu softmax 2 "softmax_v2" 262144 128
 
 echo
 echo "全部完成，结果在 results/L4/"

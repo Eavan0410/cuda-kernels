@@ -70,7 +70,9 @@ def test_invalid(ck):
 
 def perf():
     versions = selected_versions(probe, softmax_ext.NUM_VERSIONS)
-    for M, N in [(4096, 4096), (32768, 128), (512, 32768)]:
+    # 形状选择：读 + 写的总字节数都在 ~100 MB 以上，远大于 L4 的 48 MB L2，
+    # 否则热缓存计时测到的是 L2 带宽（会出现 >100% of BW 的假数字）
+    for M, N in [(4096, 4096), (262144, 128), (512, 32768)]:
         x = torch.randn(M, N, device="cuda")
         bytes_moved = 2 * M * N * 4  # 理想情况：读 x 一次 + 写 out 一次
         print(f"[M={M}, N={N}]")

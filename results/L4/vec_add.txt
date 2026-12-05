@@ -46,6 +46,6 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
 
 === 性能 ===
 n = 67108864，理论访存 805 MB（带宽 bound）
-  vec_add v0                       3229.6 us |    249.4 GB/s ( 83.1% of BW)
-  vec_add v1                       3401.8 us |    236.7 GB/s ( 78.9% of BW)
-  torch a + b                      3412.1 us |    236.0 GB/s ( 78.7% of BW)
+  vec_add v0                       3232.1 us |    249.2 GB/s ( 83.1% of BW)
+  vec_add v1                       3397.7 us |    237.0 GB/s ( 79.0% of BW)
+  torch a + b                      3417.1 us |    235.7 GB/s ( 78.6% of BW)

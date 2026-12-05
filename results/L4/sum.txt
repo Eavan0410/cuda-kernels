@@ -1,5 +1,4 @@
 GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
-历史记录：从原 L4 合跑日志提取，仅包含 Reduce Sum 当时实际执行的检查。
 
 === Sum（每个已实现版本） ===
   --- sum v0 ---
@@ -27,11 +26,11 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
   [PASS] v0 randn n=256                               max_abs_err=3.00e-07
   [PASS] v0 randn n=257                               max_abs_err=3.09e-07
   [PASS] v0 randn n=1000                              max_abs_err=5.24e-06
-  [PASS] v0 randn n=4097                              max_abs_err=6.95e-06
-  [PASS] v0 randn n=65535                             max_abs_err=7.04e-05
-  [PASS] v0 randn n=65537                             max_abs_err=4.48e-05
-  [PASS] v0 randn n=1048576                           max_abs_err=5.52e-04
-  [PASS] v0 randn n=1048579                           max_abs_err=2.98e-04
+  [PASS] v0 randn n=4097                              max_abs_err=2.22e-05
+  [PASS] v0 randn n=65535                             max_abs_err=1.39e-04
+  [PASS] v0 randn n=65537                             max_abs_err=6.01e-05
+  [PASS] v0 randn n=1048576                           max_abs_err=7.35e-04
+  [PASS] v0 randn n=1048579                           max_abs_err=3.28e-04
   --- sum v1 ---
   [PASS] v1 ones n=1                                  max_abs_err=0.00e+00
   [PASS] v1 ones n=2                                  max_abs_err=0.00e+00
@@ -57,11 +56,11 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
   [PASS] v1 randn n=256                               max_abs_err=1.22e-06
   [PASS] v1 randn n=257                               max_abs_err=6.08e-07
   [PASS] v1 randn n=1000                              max_abs_err=1.85e-07
-  [PASS] v1 randn n=4097                              max_abs_err=5.76e-06
-  [PASS] v1 randn n=65535                             max_abs_err=1.07e-04
-  [PASS] v1 randn n=65537                             max_abs_err=2.31e-06
-  [PASS] v1 randn n=1048576                           max_abs_err=6.35e-06
-  [PASS] v1 randn n=1048579                           max_abs_err=2.22e-04
+  [PASS] v1 randn n=4097                              max_abs_err=1.95e-06
+  [PASS] v1 randn n=65535                             max_abs_err=6.09e-05
+  [PASS] v1 randn n=65537                             max_abs_err=2.90e-05
+  [PASS] v1 randn n=1048576                           max_abs_err=6.74e-05
+  [PASS] v1 randn n=1048579                           max_abs_err=2.97e-04
   --- sum v2 ---
   [PASS] v2 ones n=1                                  max_abs_err=0.00e+00
   [PASS] v2 ones n=2                                  max_abs_err=0.00e+00
@@ -87,11 +86,11 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
   [PASS] v2 randn n=256                               max_abs_err=1.11e-06
   [PASS] v2 randn n=257                               max_abs_err=3.19e-07
   [PASS] v2 randn n=1000                              max_abs_err=4.48e-06
-  [PASS] v2 randn n=4097                              max_abs_err=5.66e-06
+  [PASS] v2 randn n=4097                              max_abs_err=1.84e-06
   [PASS] v2 randn n=65535                             max_abs_err=7.08e-07
-  [PASS] v2 randn n=65537                             max_abs_err=1.22e-05
-  [PASS] v2 randn n=1048576                           max_abs_err=6.32e-04
-  [PASS] v2 randn n=1048579                           max_abs_err=5.39e-05
+  [PASS] v2 randn n=65537                             max_abs_err=1.08e-04
+  [PASS] v2 randn n=1048576                           max_abs_err=1.00e-04
+  [PASS] v2 randn n=1048579                           max_abs_err=8.44e-05
   --- sum v3 ---
   [PASS] v3 ones n=1                                  max_abs_err=0.00e+00
   [PASS] v3 ones n=2                                  max_abs_err=0.00e+00
@@ -118,23 +117,24 @@ GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
   [PASS] v3 randn n=257                               max_abs_err=1.42e-06
   [PASS] v3 randn n=1000                              max_abs_err=7.76e-07
   [PASS] v3 randn n=4097                              max_abs_err=3.70e-06
-  [PASS] v3 randn n=65535                             max_abs_err=1.63e-05
+  [PASS] v3 randn n=65535                             max_abs_err=1.43e-05
   [PASS] v3 randn n=65537                             max_abs_err=2.27e-05
-  [PASS] v3 randn n=1048576                           max_abs_err=2.45e-04
-  [PASS] v3 randn n=1048579                           max_abs_err=8.76e-04
+  [PASS] v3 randn n=1048576                           max_abs_err=3.06e-04
+  [PASS] v3 randn n=1048579                           max_abs_err=2.19e-05
 
 === 非法输入 ===
   [PASS] CPU tensor                                   正确报错: x must be a CUDA tensor
   [PASS] float16                                      正确报错: x must be float32
   [PASS] non-contiguous                               正确报错: x must be contiguous
+  [PASS] empty                                        正确报错: x must be non-empty
   [PASS] version 越界                                   正确报错: version must be in [0, 3]
 
-精度汇总: 120/120 通过
+精度汇总: 121/121 通过
 
 === 性能 ===
 n = 67108864，理论访存 268 MB（带宽 bound）
-  reduce_sum v0                    1348.4 us |    199.1 GB/s ( 66.4% of BW)
-  reduce_sum v1                     991.7 us |    270.7 GB/s ( 90.2% of BW)
-  reduce_sum v2                    1086.4 us |    247.1 GB/s ( 82.4% of BW)
-  reduce_sum v3                    1038.2 us |    258.6 GB/s ( 86.2% of BW)
-  torch.sum                        1040.3 us |    258.0 GB/s ( 86.0% of BW)
+  sum v0                           1316.7 us |    203.9 GB/s ( 68.0% of BW)
+  sum v1                            981.4 us |    273.5 GB/s ( 91.2% of BW)
+  sum v2                           1085.8 us |    247.2 GB/s ( 82.4% of BW)
+  sum v3                           1038.0 us |    258.6 GB/s ( 86.2% of BW)
+  torch.sum                        1040.2 us |    258.1 GB/s ( 86.0% of BW)

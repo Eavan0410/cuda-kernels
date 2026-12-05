@@ -1,5 +1,5 @@
 """
-所有 ext/ 测试共用的小工具：
+CUDA 扩展使用的共用基准测试与精度校验工具。
   - GPU 峰值表：自动识别 3060 / 40·50 系 / L4 / H20 / H100 / H200 / B200，算带宽利用率、算力利用率
   - benchmark：warmup + CUDA Event 计时（热缓存、取平均）
   - benchmark_cold：每次清 L2、取中位数（冷缓存口径）
@@ -114,6 +114,8 @@ def report(label, ms, bytes_moved=None, flops=None, kind="fp32"):
         line += f" | {gbps:8.1f} GB/s"
         if bw:
             line += f" ({gbps / bw * 100:5.1f}% of BW)"
+            if gbps > bw:
+                line += "  ⚠ 超过显存峰值：数据多半留在 L2 里，这个数不能当 DRAM 带宽用"
     if flops is not None:
         tflops = flops / (ms * 1e9)
         line += f" | {tflops:7.3f} TFLOPS"

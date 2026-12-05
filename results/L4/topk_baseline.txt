@@ -1,0 +1,108 @@
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== exact selection ===
+  [PASS] v0 signed scores and tail                    bitwise equal
+  [PASS] v1 signed scores and tail                    bitwise equal
+  [PASS] v2 signed scores and tail                    bitwise equal
+  [PASS] v0 all ties                                  bitwise equal
+  [PASS] v1 all ties                                  bitwise equal
+  [PASS] v2 all ties                                  bitwise equal
+  [PASS] v0 cutoff bucket at capacity                 bitwise equal
+  [PASS] v1 cutoff bucket at capacity                 bitwise equal
+  [PASS] v2 cutoff bucket at capacity                 bitwise equal
+  [PASS] v0 cutoff bucket over capacity               bitwise equal
+  [PASS] v1 cutoff bucket over capacity               bitwise equal
+  [PASS] v2 cutoff bucket over capacity               bitwise equal
+  [PASS] v0 narrow cutoff bucket                      bitwise equal
+  [PASS] v1 narrow cutoff bucket                      bitwise equal
+  [PASS] v2 narrow cutoff bucket                      bitwise equal
+  [PASS] v0 nonfinite scores and signed zeros         bitwise equal
+  [PASS] v1 nonfinite scores and signed zeros         bitwise equal
+  [PASS] v2 nonfinite scores and signed zeros         bitwise equal
+  [PASS] v0 NaN cutoff                                bitwise equal
+  [PASS] v1 NaN cutoff                                bitwise equal
+  [PASS] v2 NaN cutoff                                bitwise equal
+  [PASS] v0 k=n                                       bitwise equal
+  [PASS] v1 k=n                                       bitwise equal
+  [PASS] v2 k=n                                       bitwise equal
+  [PASS] v0 k=0                                       bitwise equal
+  [PASS] v1 k=0                                       bitwise equal
+  [PASS] v2 k=0                                       bitwise equal
+  [PASS] k exceeds row width                          正确报错: k must be in [0, scores.size(1)]
+  [PASS] unsupported version                          正确报错: unsupported top-k version
+
+精度汇总: 29/29 通过
+
+=== 性能 ===
+
+8 × 4096, k=512, uniform, warm cache
+  cutoff bucket min/max: 1986/2101, v2 fallback: 5/8 rows
+  v0: 38.03 us
+  v1: 33.74 us
+  v2: 33.83 us
+  PyTorch stable sort + index sort: 113.62 us
+  torch.topk (unsorted, values + indices): 25.28 us
+
+8 × 4096, k=512, concentrated, warm cache
+  cutoff bucket min/max: 4096/4096, v2 fallback: 8/8 rows
+  v0: 37.95 us
+  v1: 33.76 us
+  v2: 33.82 us
+  PyTorch stable sort + index sort: 113.59 us
+  torch.topk (unsorted, values + indices): 32.27 us
+
+8 × 4096, k=512, ties, warm cache
+  cutoff bucket min/max: 1990/2139, v2 fallback: 4/8 rows
+  v0: 37.94 us
+  v1: 33.74 us
+  v2: 33.82 us
+  PyTorch stable sort + index sort: 112.69 us
+  torch.topk (unsorted, values + indices): 31.31 us
+
+64 × 4096, k=512, uniform, warm cache
+  cutoff bucket min/max: 1988/2125, v2 fallback: 36/64 rows
+  v0: 44.48 us
+  v1: 40.59 us
+  v2: 52.00 us
+  PyTorch stable sort + index sort: 115.50 us
+  torch.topk (unsorted, values + indices): 45.02 us
+
+64 × 4096, k=512, concentrated, warm cache
+  cutoff bucket min/max: 4096/4096, v2 fallback: 64/64 rows
+  v0: 44.58 us
+  v1: 40.72 us
+  v2: 52.04 us
+  PyTorch stable sort + index sort: 115.00 us
+  torch.topk (unsorted, values + indices): 57.69 us
+
+64 × 4096, k=512, ties, warm cache
+  cutoff bucket min/max: 1975/2134, v2 fallback: 35/64 rows
+  v0: 44.50 us
+  v1: 40.64 us
+  v2: 51.99 us
+  PyTorch stable sort + index sort: 113.94 us
+  torch.topk (unsorted, values + indices): 60.13 us
+
+64 × 32768, k=512, uniform, warm cache
+  cutoff bucket min/max: 16225/16593, v2 fallback: 64/64 rows
+  v0: 416.40 us
+  v1: 364.35 us
+  v2: 364.38 us
+  PyTorch stable sort + index sort: 826.29 us
+  torch.topk (unsorted, values + indices): 133.99 us
+
+64 × 32768, k=512, concentrated, warm cache
+  cutoff bucket min/max: 32768/32768, v2 fallback: 64/64 rows
+  v0: 461.27 us
+  v1: 373.21 us
+  v2: 368.51 us
+  PyTorch stable sort + index sort: 811.84 us
+  torch.topk (unsorted, values + indices): 127.04 us
+
+64 × 32768, k=512, ties, warm cache
+  cutoff bucket min/max: 16197/16583, v2 fallback: 64/64 rows
+  v0: 450.83 us
+  v1: 369.33 us
+  v2: 366.25 us
+  PyTorch stable sort + index sort: 767.61 us
+  torch.topk (unsorted, values + indices): 110.78 us

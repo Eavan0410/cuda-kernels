@@ -1,0 +1,203 @@
+GPU: NVIDIA L4 | 峰值带宽 300 GB/s | FP32 峰值 30.3 TFLOPS
+
+=== GQA decode accuracy ===
+  [PASS] v0, B=1, Hq=6, Hkv=1, T=1, splits=1          max_abs_err=0.00e+00
+  [PASS] v2, B=1, Hq=6, Hkv=1, T=1, splits=1          max_abs_err=0.00e+00
+  [PASS] v3, B=1, Hq=6, Hkv=1, T=1, splits=1          max_abs_err=0.00e+00
+  [PASS] v0, B=2, Hq=12, Hkv=2, T=131, splits=1       max_abs_err=7.81e-03
+  [PASS] v1, B=2, Hq=12, Hkv=2, T=131, splits=3       max_abs_err=7.81e-03
+  [PASS] v2, B=2, Hq=12, Hkv=2, T=131, splits=1       max_abs_err=0.00e+00
+  [PASS] v2, B=2, Hq=12, Hkv=2, T=131, splits=3       max_abs_err=0.00e+00
+  [PASS] v3, B=2, Hq=12, Hkv=2, T=131, splits=1       max_abs_err=0.00e+00
+  [PASS] v3, B=2, Hq=12, Hkv=2, T=131, splits=3       max_abs_err=0.00e+00
+  [PASS] v0, B=1, Hq=9, Hkv=3, T=17, splits=1         max_abs_err=0.00e+00
+  [PASS] v1, B=1, Hq=9, Hkv=3, T=17, splits=17        max_abs_err=0.00e+00
+  [PASS] v2, B=1, Hq=9, Hkv=3, T=17, splits=1         max_abs_err=0.00e+00
+  [PASS] v2, B=1, Hq=9, Hkv=3, T=17, splits=17        max_abs_err=0.00e+00
+  [PASS] v3, B=1, Hq=9, Hkv=3, T=17, splits=1         max_abs_err=0.00e+00
+  [PASS] v3, B=1, Hq=9, Hkv=3, T=17, splits=17        max_abs_err=0.00e+00
+  [PASS] v0, B=1, Hq=12, Hkv=2, T=8193, splits=1      max_abs_err=3.81e-06
+  [PASS] v1, B=1, Hq=12, Hkv=2, T=8193, splits=29     max_abs_err=0.00e+00
+  [PASS] v2, B=1, Hq=12, Hkv=2, T=8193, splits=1      max_abs_err=3.81e-06
+  [PASS] v2, B=1, Hq=12, Hkv=2, T=8193, splits=29     max_abs_err=0.00e+00
+  [PASS] v3, B=1, Hq=12, Hkv=2, T=8193, splits=1      max_abs_err=3.81e-06
+  [PASS] v3, B=1, Hq=12, Hkv=2, T=8193, splits=29     max_abs_err=0.00e+00
+  [PASS] v0, B=1, Hq=32, Hkv=8, T=513, splits=1       max_abs_err=0.00e+00
+  [PASS] v1, B=1, Hq=32, Hkv=8, T=513, splits=4       max_abs_err=3.73e-09
+  [PASS] v2, B=1, Hq=32, Hkv=8, T=513, splits=1       max_abs_err=7.45e-09
+  [PASS] v2, B=1, Hq=32, Hkv=8, T=513, splits=4       max_abs_err=1.12e-08
+  [PASS] v3, B=1, Hq=32, Hkv=8, T=513, splits=1       max_abs_err=7.45e-09
+  [PASS] v3, B=1, Hq=32, Hkv=8, T=513, splits=4       max_abs_err=1.12e-08
+  [PASS] v0, B=1, Hq=28, Hkv=4, T=513, splits=1       max_abs_err=0.00e+00
+  [PASS] v1, B=1, Hq=28, Hkv=4, T=513, splits=4       max_abs_err=0.00e+00
+  [PASS] v2, B=1, Hq=28, Hkv=4, T=513, splits=1       max_abs_err=0.00e+00
+  [PASS] v2, B=1, Hq=28, Hkv=4, T=513, splits=4       max_abs_err=0.00e+00
+  [PASS] v3, B=1, Hq=28, Hkv=4, T=513, splits=1       max_abs_err=0.00e+00
+  [PASS] v3, B=1, Hq=28, Hkv=4, T=513, splits=4       max_abs_err=0.00e+00
+  [PASS] v0, B=2, Hq=18, Hkv=2, T=137, splits=1       max_abs_err=0.00e+00
+  [PASS] v1, B=2, Hq=18, Hkv=2, T=137, splits=3       max_abs_err=9.77e-04
+  [PASS] v2, B=2, Hq=18, Hkv=2, T=137, splits=1       max_abs_err=3.05e-05
+  [PASS] v2, B=2, Hq=18, Hkv=2, T=137, splits=3       max_abs_err=3.05e-05
+  [PASS] v3, B=2, Hq=18, Hkv=2, T=137, splits=1       max_abs_err=3.05e-05
+  [PASS] v3, B=2, Hq=18, Hkv=2, T=137, splits=3       max_abs_err=3.05e-05
+  [PASS] v0, B=0, Hq=6, Hkv=1, T=17, splits=1         max_abs_err=0.00e+00
+  [PASS] v1, B=0, Hq=6, Hkv=1, T=17, splits=3         max_abs_err=0.00e+00
+  [PASS] v2, B=0, Hq=6, Hkv=1, T=17, splits=1         max_abs_err=0.00e+00
+  [PASS] v2, B=0, Hq=6, Hkv=1, T=17, splits=3         max_abs_err=0.00e+00
+  [PASS] v3, B=0, Hq=6, Hkv=1, T=17, splits=1         max_abs_err=0.00e+00
+  [PASS] v3, B=0, Hq=6, Hkv=1, T=17, splits=3         max_abs_err=0.00e+00
+  [PASS] v2 unaligned contiguous inputs               max_abs_err=0.00e+00
+  [PASS] v3 unaligned contiguous inputs               max_abs_err=0.00e+00
+  [PASS] more splits than keys                        正确报错: splits must be in [1, min(T, 128)]
+  [PASS] v0 with multiple splits                      正确报错: v0 requires one split
+  [PASS] v1 with one split                            正确报错: v1 requires multiple splits
+  [PASS] unsupported version                          正确报错: unsupported decode version
+  [PASS] empty KV sequence                            正确报错: splits must be in [1, min(T, 128)]
+
+精度汇总: 52/52 通过
+
+=== 性能 ===
+
+Llama 3 8B, B=1, Hq=32, Hkv=8, T=512, BF16, warm cache
+  v0 splits= 1: 152.73 us, 13.84 effective GB/s
+  v1 splits= 4: 53.34 us, 39.62 effective GB/s
+  v1 splits= 8: 29.82 us, 70.88 effective GB/s
+  v2 splits= 1: 219.98 us, 9.61 effective GB/s
+  v2 splits= 4: 59.21 us, 35.70 effective GB/s
+  v2 splits= 8: 32.72 us, 64.60 effective GB/s
+  v3 splits= 1: 99.15 us, 21.32 effective GB/s
+  v3 splits= 4: 29.03 us, 72.80 effective GB/s
+  v3 splits= 8: 18.35 us, 115.18 effective GB/s
+  PyTorch SDPA GQA: 41.89 us
+
+Llama 3 8B, B=1, Hq=32, Hkv=8, T=8192, BF16, warm cache
+  v0 splits= 1: 2401.22 us, 13.98 effective GB/s
+  v1 splits= 4: 782.36 us, 42.91 effective GB/s
+  v1 splits= 8: 399.46 us, 84.04 effective GB/s
+  v1 splits=16: 207.27 us, 161.97 effective GB/s
+  v1 splits=32: 118.07 us, 284.34 effective GB/s
+  v2 splits= 1: 3485.79 us, 9.63 effective GB/s
+  v2 splits= 4: 875.89 us, 38.33 effective GB/s
+  v2 splits= 8: 444.99 us, 75.44 effective GB/s
+  v2 splits=16: 228.86 us, 146.68 effective GB/s
+  v2 splits=32: 124.78 us, 269.03 effective GB/s
+  v3 splits= 1: 1569.10 us, 21.40 effective GB/s
+  v3 splits= 4: 394.93 us, 85.01 effective GB/s
+  v3 splits= 8: 215.02 us, 156.13 effective GB/s
+  v3 splits=16: 121.81 us, 275.61 effective GB/s
+  v3 splits=32: 82.55 us, 406.65 effective GB/s
+  PyTorch SDPA GQA: 42.34 us
+
+Llama 3 8B, B=1, Hq=32, Hkv=8, T=65536, BF16, warm cache
+  v0 splits= 1: 32952.20 us, 8.15 effective GB/s
+  v1 splits= 4: 12571.74 us, 21.35 effective GB/s
+  v1 splits= 8: 6227.22 us, 43.11 effective GB/s
+  v1 splits=16: 3187.38 us, 84.22 effective GB/s
+  v1 splits=32: 1851.75 us, 144.97 effective GB/s
+  v2 splits= 1: 54609.66 us, 4.92 effective GB/s
+  v2 splits= 4: 13468.03 us, 19.93 effective GB/s
+  v2 splits= 8: 6658.68 us, 40.32 effective GB/s
+  v2 splits=16: 3391.08 us, 79.16 effective GB/s
+  v2 splits=32: 1902.71 us, 141.09 effective GB/s
+  v3 splits= 1: 12410.45 us, 21.63 effective GB/s
+  v3 splits= 4: 3105.81 us, 86.44 effective GB/s
+  v3 splits= 8: 1752.72 us, 153.16 effective GB/s
+  v3 splits=16: 1233.70 us, 217.60 effective GB/s
+  v3 splits=32: 1057.31 us, 253.90 effective GB/s
+  PyTorch SDPA GQA: 1034.67 us
+
+GQA group 6, B=1, Hq=12, Hkv=2, T=512, BF16, warm cache
+  v0 splits= 1: 182.91 us, 2.90 effective GB/s
+  v1 splits= 4: 57.28 us, 9.26 effective GB/s
+  v1 splits= 8: 31.56 us, 16.81 effective GB/s
+  v2 splits= 1: 231.06 us, 2.30 effective GB/s
+  v2 splits= 4: 60.89 us, 8.71 effective GB/s
+  v2 splits= 8: 33.00 us, 16.07 effective GB/s
+  v3 splits= 1: 106.29 us, 4.99 effective GB/s
+  v3 splits= 4: 30.68 us, 17.29 effective GB/s
+  v3 splits= 8: 18.16 us, 29.22 effective GB/s
+  PyTorch SDPA GQA: 41.19 us
+
+GQA group 6, B=1, Hq=12, Hkv=2, T=8192, BF16, warm cache
+  v0 splits= 1: 2412.34 us, 3.48 effective GB/s
+  v1 splits= 4: 782.83 us, 10.72 effective GB/s
+  v1 splits= 8: 394.01 us, 21.31 effective GB/s
+  v1 splits=16: 200.55 us, 41.86 effective GB/s
+  v1 splits=32: 106.57 us, 78.77 effective GB/s
+  v2 splits= 1: 3481.75 us, 2.41 effective GB/s
+  v2 splits= 4: 877.31 us, 9.57 effective GB/s
+  v2 splits= 8: 441.04 us, 19.03 effective GB/s
+  v2 splits=16: 224.03 us, 37.47 effective GB/s
+  v2 splits=32: 118.11 us, 71.08 effective GB/s
+  v3 splits= 1: 1615.10 us, 5.20 effective GB/s
+  v3 splits= 4: 408.28 us, 20.56 effective GB/s
+  v3 splits= 8: 207.14 us, 40.53 effective GB/s
+  v3 splits=16: 107.11 us, 78.37 effective GB/s
+  v3 splits=32: 66.19 us, 126.83 effective GB/s
+  PyTorch SDPA GQA: 41.97 us
+
+GQA group 6, B=1, Hq=12, Hkv=2, T=65536, BF16, warm cache
+  v0 splits= 1: 31738.43 us, 2.11 effective GB/s
+  v1 splits= 4: 12222.58 us, 5.49 effective GB/s
+  v1 splits= 8: 6161.28 us, 10.89 effective GB/s
+  v1 splits=16: 3114.38 us, 21.55 effective GB/s
+  v1 splits=32: 1571.81 us, 42.70 effective GB/s
+  v2 splits= 1: 53237.72 us, 1.26 effective GB/s
+  v2 splits= 4: 13025.24 us, 5.15 effective GB/s
+  v2 splits= 8: 6587.03 us, 10.19 effective GB/s
+  v2 splits=16: 3327.00 us, 20.17 effective GB/s
+  v2 splits=32: 1677.20 us, 40.02 effective GB/s
+  v3 splits= 1: 12897.49 us, 5.20 effective GB/s
+  v3 splits= 4: 3229.95 us, 20.78 effective GB/s
+  v3 splits= 8: 1619.61 us, 41.44 effective GB/s
+  v3 splits=16: 817.13 us, 82.13 effective GB/s
+  v3 splits=32: 491.03 us, 136.68 effective GB/s
+  PyTorch SDPA GQA: 271.43 us
+
+Qwen2.5-7B, B=1, Hq=28, Hkv=4, T=512, BF16, warm cache
+  v0 splits= 1: 162.90 us, 6.53 effective GB/s
+  v1 splits= 4: 54.92 us, 19.35 effective GB/s
+  v1 splits= 8: 30.27 us, 35.12 effective GB/s
+  v2 splits= 1: 225.31 us, 4.72 effective GB/s
+  v2 splits= 4: 60.06 us, 17.70 effective GB/s
+  v2 splits= 8: 32.75 us, 32.46 effective GB/s
+  v3 splits= 1: 105.34 us, 10.09 effective GB/s
+  v3 splits= 4: 30.62 us, 34.72 effective GB/s
+  v3 splits= 8: 18.29 us, 58.12 effective GB/s
+  PyTorch SDPA GQA: 41.61 us
+
+Qwen2.5-7B, B=1, Hq=28, Hkv=4, T=8192, BF16, warm cache
+  v0 splits= 1: 2423.13 us, 6.93 effective GB/s
+  v1 splits= 4: 782.23 us, 21.47 effective GB/s
+  v1 splits= 8: 394.41 us, 42.57 effective GB/s
+  v1 splits=16: 203.65 us, 82.45 effective GB/s
+  v1 splits=32: 112.64 us, 149.07 effective GB/s
+  v2 splits= 1: 3508.97 us, 4.79 effective GB/s
+  v2 splits= 4: 875.83 us, 19.17 effective GB/s
+  v2 splits= 8: 441.18 us, 38.06 effective GB/s
+  v2 splits=16: 226.86 us, 74.02 effective GB/s
+  v2 splits=32: 122.51 us, 137.06 effective GB/s
+  v3 splits= 1: 1628.04 us, 10.31 effective GB/s
+  v3 splits= 4: 409.89 us, 40.97 effective GB/s
+  v3 splits= 8: 208.01 us, 80.73 effective GB/s
+  v3 splits=16: 124.27 us, 135.12 effective GB/s
+  v3 splits=32: 81.85 us, 205.15 effective GB/s
+  PyTorch SDPA GQA: 41.65 us
+
+Qwen2.5-7B, B=1, Hq=28, Hkv=4, T=65536, BF16, warm cache
+  v0 splits= 1: 32369.83 us, 4.15 effective GB/s
+  v1 splits= 4: 12299.67 us, 10.91 effective GB/s
+  v1 splits= 8: 6149.86 us, 21.83 effective GB/s
+  v1 splits=16: 3112.72 us, 43.12 effective GB/s
+  v1 splits=32: 1688.39 us, 79.50 effective GB/s
+  v2 splits= 1: 53529.92 us, 2.51 effective GB/s
+  v2 splits= 4: 13180.28 us, 10.18 effective GB/s
+  v2 splits= 8: 6573.35 us, 20.42 effective GB/s
+  v2 splits=16: 3318.07 us, 40.45 effective GB/s
+  v2 splits=32: 1736.94 us, 77.28 effective GB/s
+  v3 splits= 1: 12977.66 us, 10.34 effective GB/s
+  v3 splits= 4: 3246.52 us, 41.35 effective GB/s
+  v3 splits= 8: 1627.81 us, 82.46 effective GB/s
+  v3 splits=16: 1024.85 us, 130.98 effective GB/s
+  v3 splits=32: 800.52 us, 167.68 effective GB/s
+  PyTorch SDPA GQA: 524.77 us

@@ -18,7 +18,7 @@
 
 带宽利用率 = 理论最小访存量 ÷ 耗时 ÷ 300 GB/s。计时方式：CUDA Event，warmup 10 次 + 计时 100 次取平均。
 
-## 从 main 保留的算子
+## 已实现的算子
 
 | 算子 | 状态 |
 | --- | --- |
@@ -29,13 +29,13 @@
 | [Sum](reduction/sum/README.md) | V0–V3 |
 | [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
-| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向（main），待 L4 验证 |
+| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向，待补 L4 性能数据 |
+| [LayerNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/LayerNorm/ext/kernel.cu) | V0–V3，FP32 前向，待 L4 验证 |
 
 ## 开发中的算子
 
 | 算子 | 状态 |
 | --- | --- |
-| [LayerNorm](fused_kernel/LayerNorm/ext/) | CUDA kernel 尚未实现 |
 | [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel 尚未实现 |
 | [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel 尚未实现 |
 | [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel 尚未实现 |

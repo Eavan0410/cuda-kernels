@@ -18,7 +18,7 @@ Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch
 
 Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
 
-## Operators carried over from main
+## Implemented operators
 
 | Operator | Status |
 | --- | --- |
@@ -29,13 +29,13 @@ Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUD
 | [Sum](reduction/sum/README.md) | V0–V3 |
 | [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2; V1/V2 pending L4 validation |
-| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward (main), pending L4 validation |
+| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward; L4 benchmarks pending |
+| [LayerNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/LayerNorm/ext/kernel.cu) | V0–V3, FP32 forward; L4 validation pending |
 
 ## Kernels in development
 
 | Operator | Status |
 | --- | --- |
-| [LayerNorm](fused_kernel/LayerNorm/ext/) | CUDA kernel unimplemented |
 | [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel unimplemented |
 | [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel unimplemented |
 | [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel unimplemented |

@@ -1,95 +1,40 @@
-# CUDA Kernels
+# CUDA Kernels：开发中的算子
 
 [English](README.md) · 简体中文
 
-本分支收录开发中的算子和独立练习。已收录的算子见 [main](https://github.com/Eavan0410/cuda-kernels/tree/main)。
+这个分支存放还在编写中的算子。已完成的算子、L4 测试结果以及完整的开发流程说明都在 [main](https://github.com/Eavan0410/cuda-kernels/tree/main) 分支上。
 
-手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
+main 上已有的算子（Vector Add、Sum、Max、Softmax、SGEMM、FlashAttention、MoE top-k softmax）在这里也保留了一份，方便新算子和它们放在一起测试。它们的文档和结果以 main 为准。
 
-部分 kernel 基于 Columbia COMS 6998 High Performance Machine Learning 课程作业（HW3）扩展，已在下文和各算子的 `RESULTS.md` 中注明。
+## 开发中
 
-## 结果一览（NVIDIA L4，fp32）
+下面每个算子的 PyTorch 参考实现、测试和 pybind11 绑定都已就绪，CUDA kernel 还没写。
 
-| 算子 | 最好版本 | 指标 | 对比基线 |
-| --- | --- | --- | --- |
-| [Sum](reduction/sum/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **90.2%**（ncu 实测 DRAM 吞吐 97.8%） | `torch.sum` 86.0% |
-| [Max](reduction/max/ext/RESULTS.md) | v1 warp shuffle | 带宽利用率 **91.2%** | `torch.max` 86.0% |
-| [Vector Add](elementwise/vec_add/ext/RESULTS.md) | v0 | 带宽利用率 **83.1%** | `torch.add` 78.7% |
-| [SGEMM](matmul/sgemm/README.md) | v2 2×2 寄存器分块 | 1024³ 达到 cuBLAS 的 **31.7%**，K=32 时 **65.1%** | cuBLAS（关闭 TF32） |
-| [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0 | 非 causal FP32，使用 online softmax，不物化 S×S 分数矩阵 | PyTorch SDPA |
+| 算子 | 计算内容 | 计划的版本 |
+| --- | --- | --- |
+| [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | 先算 `h = x + residual`，再对 `h` 做 RMSNorm，同时输出 `h` 作为下一层的残差 | 基于 RMSNorm v1 / v3，让 `h` 在两步之间不写回显存 |
+| [SwiGLU](fused_kernel/SwiGLU/ext/) | 对 `[M, 2D]` 的 bf16 输入计算 `silu(gate) * up`，中间用 fp32 | 标量 → 16 字节向量化读写 → 每线程处理多个向量 |
+| [Router GEMM](matmul/router_gemm/ext/) | token 很少（M = 1–64）、专家数少、K 很长的 `x @ wᵀ`；bf16 输入，fp32 输出 | 每个 warp 算一个输出、沿 K 做 warp 归约，再加向量化读取 |
+| [MoE Align](moe/moe_align/ext/) | 按专家把 token 编号分组，每组补齐到专家 GEMM 使用的块大小 | 计数 + 前缀和 + 分散写入 |
+| [FP8 Quantization](quantization/fp8_quant/ext/) | 按 token 分组的 FP8（E4M3）量化，每组一个 scale | 每个 warp 处理一组，再加向量化读取 |
+| [PagedAttention](fused_kernel/pageattention/ext/) | 在分页 KV cache 上做 decode attention，支持 GQA（fp32，简化的 cache 布局） | 每个 block 处理一个 (序列, 头) → 每个 warp 处理一页 → 长序列沿 token 维度切分 |
 
-带宽利用率 = 理论最小访存量 ÷ 耗时 ÷ 300 GB/s。计时方式：CUDA Event，warmup 10 次 + 计时 100 次取平均。
+## 独立示例
 
-## 已实现的算子
+- [矩阵转置](transpose/README.md)：shared memory 矩阵转置，有独立的编译说明。
 
-| 算子 | 状态 |
-| --- | --- |
-| [Vector Add](elementwise/vec_add/ext/) | V0–V1，V1 使用 float4 |
-| [FlashAttention](fused_kernel/flashattention/README.md) | 非 causal FP32 V0，V1 尚未实现 |
-| [SGEMM](matmul/sgemm/README.md) | V0–V2，float4 和 ping-pong buffer 尚未实现 |
-| [MoE top-k softmax](moe/topk_softmax/ext/) | V0–V1，待补 L4 性能数据 |
-| [Sum](reduction/sum/README.md) | V0–V3 |
-| [Max](reduction/max/README.md) | V0–V3 |
-| [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
-| [RMSNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向，待补 L4 性能数据 |
-| [LayerNorm](https://github.com/Eavan0410/cuda-kernels/blob/main/fused_kernel/LayerNorm/ext/kernel.cu) | V0–V3，FP32 前向，待 L4 验证 |
+## 运行测试
 
-## 开发中的算子
-
-| 算子 | 状态 |
-| --- | --- |
-| [Fused Add + RMSNorm](fused_kernel/fused_norm_residual/ext/) | CUDA kernel 尚未实现 |
-| [PagedAttention](fused_kernel/pageattention/ext/) | CUDA kernel 尚未实现 |
-| [SwiGLU](fused_kernel/SwiGLU/ext/) | CUDA kernel 尚未实现 |
-| [Router GEMM](matmul/router_gemm/ext/) | CUDA kernel 尚未实现 |
-| [MoE Align](moe/moe_align/ext/) | CUDA kernel 尚未实现 |
-| [FP8 Quantization](quantization/fp8_quant/ext/) | CUDA kernel 尚未实现 |
-
-## 独立练习
-
-- [矩阵转置](transpose/README.md) 有独立的编译和运行说明。
-
-## 每个算子的 `ext/` 结构
-
-| 文件 | 作用 |
-| --- | --- |
-| `kernel.cu` | 各版本 kernel（`xxx_v0`、`xxx_v1` …）+ 按 `version` 分发的 host 端发射函数 |
-| `kernel.h` | launch 函数声明、版本数 |
-| `bindings.cpp` | 输入检查（`TORCH_CHECK`）+ pybind11 绑定，Python 里用 `version=` 选版本 |
-| `setup.py` | 编译成 Python 模块（sm_86 + sm_89，带 `-lineinfo`） |
-| `test_*.py` | float64 参考实现 + 精度测试（尾部、数值边界、非法输入）+ 所有版本的性能对比表 |
-| `RESULTS.md` | 测试环境、各版本数据、ncu 指标和分析 |
-
-## 快速上手
-
-需要 CUDA 12.8 和对应的 PyTorch（这里用的是 2.9.0+cu128）。
+需要 CUDA 12.8 和对应版本的 PyTorch（这里使用 2.9.0+cu128）。每个算子目录的结构和 main 一致。
 
 ```bash
-cd matmul/sgemm/ext
+cd fused_kernel/fused_norm_residual/ext
 python setup.py build_ext --inplace
-python test_sgemm.py               # 所有已实现版本：精度全过才跑性能
-python test_sgemm.py --quick       # 只跑精度
-python test_sgemm.py --version 2   # 只测 v2
+python test_fused_norm_residual.py --quick
 ```
 
-L4 脚本编译并测试所列 CUDA 算子。
+kernel 写好之前，测试会把对应版本报告为尚未实现。
 
-```bash
-bash tools/run_all_l4.sh            # 结果写到 results/L4/
-bash tools/run_all_l4.sh --no-ncu
-```
+## 致谢
 
-`results/L4/` 里不带 `_noclock` 的 `ncu_*.txt` 是加 `--clock-control none` 之前抓的，ncu 把 SM 频率锁在约 800 MHz：百分比可以看，耗时不能和 benchmark 对比。
-
-单独用 ncu 分析某个版本（`--clock-control none` 不锁频，耗时才能和 benchmark 对上）：
-
-```bash
-sudo -E env "PATH=$PATH" $(which ncu) --clock-control none -k regex:reduce_sum_v1 \
-  --launch-skip 1 --launch-count 1 --section SpeedOfLight --section MemoryWorkloadAnalysis \
-  $(which python) tools/ncu_one.py sum 1
-```
-
-## 来源与致谢
-
-- SGEMM v1、v2 和 FlashAttention v0 移植自 Columbia COMS 6998 HPML HW3（Part A matmul、Part C2 tiled attention），在此基础上改成裸指针 / 多头 / fp32 接口并纳入统一测试。
-- L4 显存带宽 300 GB/s 取自 [NVIDIA Ada GPU 架构白皮书](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf)。
+- SGEMM v1/v2 和 FlashAttention v0 移植自我在 Columbia COMS 6998 High Performance Machine Learning 课程中的作业（HW3，Part A matmul 与 Part C2 tiled attention）。

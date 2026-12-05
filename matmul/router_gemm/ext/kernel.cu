@@ -2,12 +2,12 @@
 // 语义（和 test_router_gemm.py 的参考实现一致）：
 //   out[m][n] = Σ_k x[m][k] * w[n][k]        bf16 输入，fp32 累加，fp32 输出
 //   （就是 F.linear(x, w)，输出留 fp32 直接喂给 topk_softmax）
-// 为什么不用通用 GEMM：M 太小，tl.dot / Tensor Core 至少按 16 行一块算，大部分是白算；
+// 为什么不用通用 GEMM：M 太小，Tensor Core 至少按 16 行一块算，大部分是白算；
 //   小 M 时，读取权重 w（N*K*2 字节）通常主导内存流量。
 //
 // 迭代路线：
 //   v0  一个 warp 算一个 out[m][n]：lane 沿 K 跨步读、各自累加，最后 warp 归约
-//       起点是仓库里的 matmul/gemv/sgemv_k32.cu（FP32、一个 warp 一行）
+//       思路和 FP32 的 GEMV（一个 warp 算一行）相同
 //   v1  同 v0，但 uint4 一次读 8 个 bf16（要求 K % 8 == 0）
 //   v2  一个 warp 负责一个专家 n，同时给 M 个 token 各留一个累加器：w 的每一行只读一遍
 //       （v0/v1 里同一行 w 会被 M 个 warp 各读一遍）；要求 M ≤ RG_V2_MAX_M、K % 8 == 0

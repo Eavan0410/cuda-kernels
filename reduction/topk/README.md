@@ -34,4 +34,4 @@ Use `select(scores, k, version=...)` with version 0, 1 or 2.
 The warm-cache benchmark times selection on precomputed scores with
 uniform, concentrated and tied inputs. The PyTorch stable-sort baseline
 uses the same tie-breaking, index order and output dtype for these finite
-inputs. The raw `torch.topk` number is reported separately. L4 results are pending.
+inputs. The raw `torch.topk` number is reported separately. L4 results are summarised in the [top-level README](../../README.md); the full log is [results/L4/topk_baseline.txt](../../results/L4/topk_baseline.txt).

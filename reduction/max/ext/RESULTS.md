@@ -37,6 +37,10 @@
 
 和 2026-11-25 的测量相比，各版本耗时差异都在 ±2.5% 以内。v2/v3 比 v1 慢的原因和 Sum 相同：固定 348 个 block 时在途访存请求不够，见 [Sum 的分析](../../sum/ext/RESULTS.md)。
 
+## Nsight Compute
+
+在 L4 上对 v1 的同一组 `2^26` 元素使用 `--clock-control none` 采集。NCU 耗时 984.35 µs，DRAM 吞吐 97.71%（292.88 GB/s），SM 吞吐 24.02%。CUDA Event 的 benchmark 耗时为 980.4 µs，按最少读入字节数计算的有效带宽为 91.3%。[原始日志](../../../results/L4/ncu_max_v1.txt)
+
 ## 后续优化方向
 
 - v2 的 block 倍数从 6 改为 16 / 32

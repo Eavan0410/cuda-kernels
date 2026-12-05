@@ -1,0 +1,92 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 4039 (/home/yc4941/miniforge3/envs/hw/bin/python3.11)
+==PROF== Profiling "layernorm_kernel_v1": 0%....50%....100% - 10 passes
+==PROF== Disconnected from process 4039
+[4039] python3.11@127.0.0.1
+  layernorm_kernel_v1(const float *, const float *, const float *, float *, int, int, float) (4096, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Warning: Data collection happened without fixed GPU frequencies. Profiling results may be inconsistent.
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         6.24
+    SM Frequency                    Ghz         2.02
+    Elapsed Cycles                cycle      2066116
+    Memory Throughput                 %        90.63
+    DRAM Throughput                   %        90.63
+    Duration                         ms         1.02
+    L1/TEX Cache Throughput           %        14.24
+    L2 Cache Throughput               %        25.98
+    SM Active Cycles              cycle   2038429.64
+    Compute (SM) Throughput           %        11.92
+    ----------------------- ----------- ------------
+
+    INF   This workload is utilizing greater than 80.0% of the available compute or memory performance of the device.   
+          To further improve performance, work will likely need to be shifted from the most utilized to another unit.   
+          Start by analyzing DRAM in the Memory Workload Analysis section.                                              
+
+    Section: Compute Workload Analysis
+    -------------------- ----------- ------------
+    Metric Name          Metric Unit Metric Value
+    -------------------- ----------- ------------
+    Executed Ipc Active   inst/cycle         0.33
+    Executed Ipc Elapsed  inst/cycle         0.32
+    Issue Slots Busy               %         8.15
+    Issued Ipc Active     inst/cycle         0.33
+    SM Busy                        %         8.15
+    -------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 94.71%                                                                                    
+          All compute pipelines are under-utilized. Either this workload is very small or it doesn't issue enough warps 
+          per scheduler. Check the Launch Statistics and Scheduler Statistics sections for further details.             
+
+    Section: Memory Workload Analysis
+    ---------------------------- ----------- ------------
+    Metric Name                  Metric Unit Metric Value
+    ---------------------------- ----------- ------------
+    Memory Throughput                Gbyte/s       271.65
+    Mem Busy                               %        25.98
+    Max Bandwidth                          %        90.63
+    L1/TEX Hit Rate                        %        16.89
+    L2 Compression Success Rate            %            0
+    L2 Compression Ratio                                0
+    L2 Compression Input Sectors      sector            0
+    L2 Hit Rate                            %        80.42
+    Mem Pipes Busy                         %        11.92
+    ---------------------------- ----------- ------------
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   256
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                   4096
+    Registers Per Thread             register/thread              21
+    Shared Memory Configuration Size           Kbyte           65.54
+    Driver Shared Memory Per Block       Kbyte/block            1.02
+    Dynamic Shared Memory Per Block       byte/block               0
+    Static Shared Memory Per Block       Kbyte/block            2.06
+    # SMs                                         SM              58
+    Stack Size                                                  1024
+    Threads                                   thread         1048576
+    # TPCs                                                        29
+    Enabled TPC IDs                                              all
+    Uses Green Context                                             0
+    Waves Per SM                                               11.77
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           24
+    Block Limit Registers                 block           10
+    Block Limit Shared Mem                block           20
+    Block Limit Warps                     block            6
+    Theoretical Active Warps per SM        warp           48
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        96.50
+    Achieved Active Warps Per SM           warp        46.32
+    ------------------------------- ----------- ------------
+

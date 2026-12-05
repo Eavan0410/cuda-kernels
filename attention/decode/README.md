@@ -32,4 +32,4 @@ The benchmark covers head configurations 32/8 (Llama 3 8B), 12/2 and
 28/4 (Qwen2.5-7B) with the same BF16 inputs across split counts. Latency
 includes merge on all multi-split runs. Effective bandwidth counts one logical read of K
 and V and the Q input and output. It excludes intermediate traffic and
-does not represent hardware-measured DRAM bandwidth. L4 results are pending.
+does not represent hardware-measured DRAM bandwidth. L4 results are summarised in the [top-level README](../../README.md); the full log is [results/L4/decode_baseline.txt](../../results/L4/decode_baseline.txt).

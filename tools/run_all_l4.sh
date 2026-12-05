@@ -19,6 +19,7 @@ EXTS=(
   "flash_attn|fused_kernel/flashattention/ext|test_flashattention.py|yes"
   "softmax|reduction/softmax/ext|test_softmax.py|yes"
   "rmsnorm|fused_kernel/RMSNorm/ext|test_rmsnorm.py|yes"
+  "layernorm|fused_kernel/LayerNorm/ext|test_layernorm.py|yes"
   "topk_softmax|moe/topk_softmax/ext|test_topk_softmax.py|yes"
 )
 

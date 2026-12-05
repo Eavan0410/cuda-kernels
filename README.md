@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-This branch contains eight operators. Development kernels and standalone examples are on [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip).
+This branch contains nine operators. Development kernels and standalone examples are on [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip).
 
 Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch reference sets the accuracy bar, the host and kernel code is bound to PyTorch with pybind11, each kernel is improved over several versions, and performance is checked against both a Roofline estimate and Nsight Compute. All numbers were measured on an NVIDIA L4.
 
@@ -18,7 +18,7 @@ Hand-written CUDA kernels, built with one workflow for every operator: a PyTorch
 
 Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUDA events, 10 warm-up runs and the mean of 100 timed runs.
 
-## Operators on this branch
+## Implemented operators
 
 | Operator | Status |
 | --- | --- |
@@ -29,7 +29,8 @@ Bandwidth utilization = minimum bytes moved ÷ time ÷ 300 GB/s. Timing uses CUD
 | [Sum](reduction/sum/README.md) | V0–V3 |
 | [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2; V1/V2 pending L4 validation |
-| [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward; L4 validation pending |
+| [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3, FP32 forward; L4 benchmarks pending |
+| [LayerNorm](fused_kernel/LayerNorm/ext/) | V0–V3, FP32 forward; L4 validation pending |
 
 ## Inside each `ext/`
 
@@ -54,7 +55,7 @@ python test_sgemm.py --quick       # accuracy only
 python test_sgemm.py --version 2   # v2 only
 ```
 
-Everything on the L4 in one go:
+The L4 runner builds and tests the listed CUDA operators.
 
 ```bash
 bash tools/run_all_l4.sh            # output in results/L4/

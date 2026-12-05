@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-本分支收录八组算子。开发中的算子和独立练习见 [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip)。
+本分支收录九组算子。开发中的算子和独立练习见 [wip](https://github.com/Eavan0410/cuda-kernels/tree/wip)。
 
 手写 CUDA 算子的个人项目：每个算子都按"PyTorch 等效实现做精度标准 → host + kernel 代码 → pybind11 绑定到 PyTorch → 多版本迭代优化 → Roofline 手算与 Nsight Compute 交叉验证"的流程开发。所有性能数据在 NVIDIA L4 上测得。
 
@@ -18,7 +18,7 @@
 
 带宽利用率 = 理论最小访存量 ÷ 耗时 ÷ 300 GB/s。计时方式：CUDA Event，warmup 10 次 + 计时 100 次取平均。
 
-## 本分支的算子
+## 已实现的算子
 
 | 算子 | 状态 |
 | --- | --- |
@@ -29,7 +29,8 @@
 | [Sum](reduction/sum/README.md) | V0–V3 |
 | [Max](reduction/max/README.md) | V0–V3 |
 | [Softmax](reduction/softmax/ext/) | V0–V2，V1/V2 待 L4 验证 |
-| [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向，待 L4 验证 |
+| [RMSNorm](fused_kernel/RMSNorm/README.md) | V0–V3，FP32 前向，待补 L4 性能数据 |
+| [LayerNorm](fused_kernel/LayerNorm/ext/) | V0–V3，FP32 前向，待 L4 验证 |
 
 ## 每个算子的 `ext/` 结构
 
@@ -54,7 +55,7 @@ python test_sgemm.py --quick       # 只跑精度
 python test_sgemm.py --version 2   # 只测 v2
 ```
 
-在 L4 上一键跑完所有算子和 ncu：
+L4 脚本编译并测试所列 CUDA 算子。
 
 ```bash
 bash tools/run_all_l4.sh            # 结果写到 results/L4/

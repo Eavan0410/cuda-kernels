@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "common"))
-from bench_utils import Checker, benchmark, benchmark_contest, clean_argv, report, run, selected_versions  # noqa: E402
+from bench_utils import Checker, benchmark, benchmark_cold, clean_argv, report, run, selected_versions  # noqa: E402
 
 import fp8_quant_ext as ext  # noqa: E402
 
@@ -102,7 +102,7 @@ def perf():
         print(f"[M={M}, K={K}, G={G}]  (热缓存均值 | 冷缓存中位数)")
         for v in versions:
             report(f"fp8_quant v{v}", benchmark(ext.per_token_group_quant, x, G, v), bytes_moved)
-            report(f"fp8_quant v{v} (contest)", benchmark_contest(ext.per_token_group_quant, x, G, v), bytes_moved)
+            report(f"fp8_quant v{v} (cold L2)", benchmark_cold(ext.per_token_group_quant, x, G, v), bytes_moved)
         report("torch 写法（多个 kernel）", benchmark(torch_quant, x, G), bytes_moved)
 
 

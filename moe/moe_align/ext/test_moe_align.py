@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "common"))
-from bench_utils import Checker, benchmark, benchmark_contest, clean_argv, report, run, selected_versions  # noqa: E402
+from bench_utils import Checker, benchmark, benchmark_cold, clean_argv, report, run, selected_versions  # noqa: E402
 
 import moe_align_ext as ext  # noqa: E402
 
@@ -138,7 +138,7 @@ def perf():
         print(f"[T={T}, K={K}, E={E}, BM={BM}]  (热缓存均值 | 冷缓存中位数)")
         for v in versions:
             report(f"moe_align v{v}", benchmark(ext.moe_align_block_size, ids, E, BM, v), bytes_moved)
-            report(f"moe_align v{v} (contest)", benchmark_contest(ext.moe_align_block_size, ids, E, BM, v), bytes_moved)
+            report(f"moe_align v{v} (cold L2)", benchmark_cold(ext.moe_align_block_size, ids, E, BM, v), bytes_moved)
         report("torch bincount+argsort", benchmark(torch_align, ids, E, BM), bytes_moved)
 
 

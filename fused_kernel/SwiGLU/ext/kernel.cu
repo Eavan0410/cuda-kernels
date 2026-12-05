@@ -10,7 +10,7 @@
 //   v1  uint4 一次读 8 个 bf16，拆成 4 个 __nv_bfloat162 计算，写回也是 uint4
 //       要求 D % 8 == 0：否则每行 up 那一半的起点不是 16 字节对齐
 //   v2  每个线程处理多个 uint4，增加在途的访存请求；再试 exp2f(-g * log2(e)) 替代 expf
-//       （评测不开 --use_fast_math；访存瓶颈下 exp 的写法影响很小，以实测为准）
+//       （不开 --use_fast_math；访存瓶颈下 exp 的写法影响很小，以实测为准）
 #include <cuda_runtime.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/util/Exception.h>

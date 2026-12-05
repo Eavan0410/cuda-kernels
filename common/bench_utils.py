@@ -114,6 +114,8 @@ def report(label, ms, bytes_moved=None, flops=None, kind="fp32"):
         line += f" | {gbps:8.1f} GB/s"
         if bw:
             line += f" ({gbps / bw * 100:5.1f}% of BW)"
+            if gbps > bw:
+                line += "  ⚠ 超过显存峰值：数据多半留在 L2 里，这个数不能当 DRAM 带宽用"
     if flops is not None:
         tflops = flops / (ms * 1e9)
         line += f" | {tflops:7.3f} TFLOPS"

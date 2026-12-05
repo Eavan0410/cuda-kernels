@@ -11,7 +11,7 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "common"))
-from bench_utils import (Checker, benchmark, benchmark_contest, clean_argv, poison_copy, report, run,  # noqa: E402
+from bench_utils import (Checker, benchmark, benchmark_cold, clean_argv, poison_copy, report, run,  # noqa: E402
                          selected_versions)
 
 import swiglu_ext as ext  # noqa: E402
@@ -102,7 +102,7 @@ def perf():
             if call(x, v) is None:
                 continue
             report(f"swiglu v{v}", benchmark(ext.silu_and_mul, x, v), bytes_moved)
-            report(f"swiglu v{v} (contest)", benchmark_contest(ext.silu_and_mul, x, v), bytes_moved)
+            report(f"swiglu v{v} (cold L2)", benchmark_cold(ext.silu_and_mul, x, v), bytes_moved)
         report("torch silu*mul (bf16)", benchmark(torch_swiglu, x), bytes_moved)
 
 

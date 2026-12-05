@@ -11,7 +11,7 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "common"))
-from bench_utils import (Checker, benchmark, benchmark_contest, clean_argv, poison_copy, report, run,  # noqa: E402
+from bench_utils import (Checker, benchmark, benchmark_cold, clean_argv, poison_copy, report, run,  # noqa: E402
                          selected_versions)
 
 import router_gemm_ext as ext  # noqa: E402
@@ -100,10 +100,10 @@ def perf():
             if call(x, w, v) is None:
                 continue
             report(f"router_gemm v{v}", benchmark(ext.router_gemm, x, w, v), bytes_moved, flops, kind="bf16")
-            report(f"router_gemm v{v} (contest)", benchmark_contest(ext.router_gemm, x, w, v), bytes_moved, flops,
+            report(f"router_gemm v{v} (cold L2)", benchmark_cold(ext.router_gemm, x, w, v), bytes_moved, flops,
                    kind="bf16")
         report("F.linear bf16 (cuBLAS, bf16 out)", benchmark(F.linear, x, w), bytes_moved, flops, kind="bf16")
-        report("F.linear bf16 (contest)", benchmark_contest(F.linear, x, w), bytes_moved, flops, kind="bf16")
+        report("F.linear bf16 (cold L2)", benchmark_cold(F.linear, x, w), bytes_moved, flops, kind="bf16")
 
 
 if __name__ == "__main__":

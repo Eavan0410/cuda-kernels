@@ -26,13 +26,30 @@
 
 常见的多 kernel PyTorch 写法（`x * rsqrt(mean(x²) + eps) * w`）只有 22–23%，RMSNorm 比它快约 3.5 倍。
 
-### 其他算子
+### MoE 路由：融合 softmax + top-k（看端到端耗时）
 
-| 算子 | 结果 |
-| --- | --- |
-| [MoE top-k softmax](moe/topk_softmax/ext/RESULTS.md) | 每个 token 由一个 warp 完成 softmax、top-k 和重新归一化，支持 fp32 和 bf16。比 PyTorch 的 `softmax → topk → div` 快 9.0 倍（55.8 us 对 500.5 us，T = 16384，E = 256，k = 8，两者均为热缓存） |
-| [SGEMM](matmul/sgemm/README.md) | v2（shared memory 分块 + 2×2 寄存器分块）：1024³ 时为 cuBLAS 的 33%；访存瓶颈形状 M = N = 4096、K = 32 时带宽利用率 60.8%。ncu 显示 32×32 的 tile 太小，4096³ 时已是显存瓶颈（DRAM 吞吐 94%），下一步是放大 tile |
-| [FlashAttention 前向](fused_kernel/flashattention/README.md) | v0：online softmax，不存储 S × S 分数矩阵；结果正确，尚未调优（ncu 显示瓶颈在 L1） |
+[MoE top-k softmax](moe/topk_softmax/ext/RESULTS.md) 在一个 kernel 里完成对专家的 softmax、选出 top-k 并重新归一化，每个 token 由一个 warp 处理，支持 fp32 和 bf16 输入。专家编号和参考实现逐位一致，包括并列的情况。PyTorch 需要 `softmax → topk → div` 三个以上的 kernel。
+
+| token 数 × 专家数，k | dtype | 本 kernel | PyTorch | 加速比 |
+| --- | --- | ---: | ---: | ---: |
+| 64 × 256，k = 8 | fp32 | 10.0 us | 57.8 us | 5.8× |
+| 4096 × 128，k = 8 | fp32 | 17.2 us | 72.6 us | 4.2× |
+| 16384 × 256，k = 8 | fp32 | 55.8 us | 500.5 us | **9.0×** |
+| 16384 × 256，k = 8 | bf16 | 54.9 us | 498.9 us | **9.1×** |
+
+输入最多 16 MB，会留在 L2 里，所以这里比较耗时而不是带宽利用率；两边的测量方式相同（热缓存）。
+
+### 矩阵乘与注意力（算力瓶颈，优化进行中）
+
+| Kernel | 形状 | 结果 | 对照 |
+| --- | --- | --- | --- |
+| [SGEMM](matmul/sgemm/ext/RESULTS.md) v2 | 1024³ | 4.04 TFLOPS | cuBLAS 12.14 TFLOPS（33%） |
+| SGEMM v2 | 4096³ | 2.65 TFLOPS | cuBLAS 12.26 TFLOPS（22%） |
+| SGEMM v2 | M = N = 4096，K = 32（访存瓶颈） | 带宽利用率 60.8% | cuBLAS 85.1% |
+| SGEMM v1 | M = 16，N = K = 4096（访存瓶颈） | 带宽利用率 50.1% | cuBLAS 79.8% |
+| [FlashAttention](fused_kernel/flashattention/ext/RESULTS.md) v0 | B = 4，H = 8，S = 1024，D = 64 | 0.41 TFLOPS | SDPA 8.07 TFLOPS（5%） |
+
+SGEMM 每个 block 只算 32 × 32 的输出，数据复用只有 8 FLOP/byte，ncu 证实它受限于显存带宽（4096³ 时 DRAM 吞吐 94%）。下一版把 tile 大小做成模板参数，按形状选择：大方阵用 128 × 128、每线程 8 × 8，M = 16 时用窄 tile。FlashAttention v0 每个 block 只处理一个 query，每个 block 都要重新读一遍 K 和 V；v1 会让多个 query 共用同一块 K/V。
 
 各版本的具体改动和 ncu 指标见各算子目录下的 `RESULTS.md` 或 `README.md`，原始日志见 [results/L4](results/L4/)。
 

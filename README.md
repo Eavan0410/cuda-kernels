@@ -26,13 +26,30 @@ About 80% is close to the practical limit on the L4 for kernels that read and wr
 
 RMSNorm is about 3.5× faster than the usual multi-kernel PyTorch version (`x * rsqrt(mean(x²) + eps) * w`), which reaches 22–23%.
 
-### Other operators
+### MoE routing: fused softmax + top-k (end-to-end time)
 
-| Operator | Result |
-| --- | --- |
-| [MoE top-k softmax](moe/topk_softmax/ext/RESULTS.md) | Fused softmax + top-k + renormalize in one warp per token, fp32 and bf16. 9.0× faster than PyTorch `softmax → topk → div` (55.8 us vs 500.5 us, T = 16384, E = 256, k = 8, both warm cache) |
-| [SGEMM](matmul/sgemm/README.md) | v2 (shared-memory tiling + 2×2 register blocking): 33% of cuBLAS at 1024³; 60.8% bandwidth on the memory-bound shape M = N = 4096, K = 32. ncu shows the 32×32 tiles make it DRAM-bound at 4096³ (94% DRAM throughput), so the next step is larger tiles |
-| [FlashAttention forward](fused_kernel/flashattention/README.md) | v0: online softmax without storing the S × S score matrix; correct, not tuned yet (ncu shows it is L1-bound) |
+[MoE top-k softmax](moe/topk_softmax/ext/RESULTS.md) does softmax over the experts, picks the top k and renormalizes, all in one kernel with one warp per token, for fp32 and bf16 logits. Expert ids match the reference bit for bit, including ties. PyTorch needs `softmax → topk → div`, three or more kernels.
+
+| Tokens × experts, k | dtype | This kernel | PyTorch | Speedup |
+| --- | --- | ---: | ---: | ---: |
+| 64 × 256, k = 8 | fp32 | 10.0 us | 57.8 us | 5.8× |
+| 4096 × 128, k = 8 | fp32 | 17.2 us | 72.6 us | 4.2× |
+| 16384 × 256, k = 8 | fp32 | 55.8 us | 500.5 us | **9.0×** |
+| 16384 × 256, k = 8 | bf16 | 54.9 us | 498.9 us | **9.1×** |
+
+The inputs are at most 16 MB and stay in L2, so this table compares time rather than bandwidth; both sides are measured the same way (warm cache).
+
+### Matrix multiply and attention (compute-bound, optimization in progress)
+
+| Kernel | Shape | Result | Reference |
+| --- | --- | --- | --- |
+| [SGEMM](matmul/sgemm/ext/RESULTS.md) v2 | 1024³ | 4.04 TFLOPS | cuBLAS 12.14 TFLOPS (33%) |
+| SGEMM v2 | 4096³ | 2.65 TFLOPS | cuBLAS 12.26 TFLOPS (22%) |
+| SGEMM v2 | M = N = 4096, K = 32 (memory-bound) | 60.8% bandwidth | cuBLAS 85.1% |
+| SGEMM v1 | M = 16, N = K = 4096 (memory-bound) | 50.1% bandwidth | cuBLAS 79.8% |
+| [FlashAttention](fused_kernel/flashattention/ext/RESULTS.md) v0 | B = 4, H = 8, S = 1024, D = 64 | 0.41 TFLOPS | SDPA 8.07 TFLOPS (5%) |
+
+SGEMM uses 32 × 32 output tiles, which gives only 8 FLOP/byte of reuse; ncu confirms it is limited by DRAM (94% throughput at 4096³). The next version takes the tile sizes as template parameters and picks them per shape (128 × 128 with 8 × 8 per thread for large squares, narrow tiles for M = 16). FlashAttention v0 handles one query per block, so every block re-reads K and V; v1 will share each K/V tile across many queries.
 
 What each version changes, and the ncu numbers, are in each operator's `RESULTS.md` or `README.md`. Raw logs are in [results/L4](results/L4/).
 

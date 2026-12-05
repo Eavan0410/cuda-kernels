@@ -88,8 +88,8 @@ bash tools/run_all_l4.sh             # add --no-ncu to skip profiling
 
 ## Next
 
-- [Exact Top-k Selection](reduction/topk/README.md) — exact radix and histogram-based selection with deterministic index output. L4 validation pending.
-- [GQA Flash-Decoding](attention/decode/README.md) — BF16 decode with FP32 online softmax and optional split-K merge. L4 validation pending.
+- [Exact Top-k Selection](reduction/topk/README.md) — exact radix selection, histogram refinement and shared-memory candidate compaction. L4 validation pending.
+- [GQA Flash-Decoding](attention/decode/README.md) — BF16 decode with split-K, tile-level online softmax and CTA-level KV reuse. L4 validation pending.
 - Memory-bound GEMM shapes (M = 16, N = K = 4096 and K = 32) to about 80% bandwidth
 - Fused residual add + RMSNorm
 - Pick the RMSNorm / LayerNorm / Softmax kernel by row length; bf16 and fp16 through templates

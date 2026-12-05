@@ -2,9 +2,12 @@
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>
 #include <climits>
+#include <optional>
+#include <pybind11/stl.h>
 #include "kernel.h"
 
-torch::Tensor decode(torch::Tensor q, torch::Tensor k, torch::Tensor v, int64_t splits) {
+torch::Tensor decode(torch::Tensor q, torch::Tensor k, torch::Tensor v, int64_t splits,
+                     std::optional<int> version) {
     for (const auto* x : {&q, &k, &v}) {
         TORCH_CHECK(x->is_cuda() && x->device() == q.device() && x->is_contiguous() &&
                     x->scalar_type() == torch::kBFloat16,
@@ -18,6 +21,10 @@ torch::Tensor decode(torch::Tensor q, torch::Tensor k, torch::Tensor v, int64_t 
     TORCH_CHECK(hkv > 0 && hq > 0 && hq % hkv == 0 && hq <= INT_MAX, "invalid GQA head counts");
     TORCH_CHECK(splits >= 1 && splits <= tokens && tokens <= INT_MAX && splits <= 128,
                 "splits must be in [1, min(T, 128)]");
+    const int selected = version.value_or(splits == 1 ? 0 : 1);
+    TORCH_CHECK(selected >= 0 && selected < DECODE_NUM_VERSIONS, "unsupported decode version");
+    TORCH_CHECK(selected != 0 || splits == 1, "v0 requires one split");
+    TORCH_CHECK(selected != 1 || splits > 1, "v1 requires multiple splits");
     const auto rows = q.numel() / DECODE_HEAD_DIM;
     TORCH_CHECK(rows <= (INT_MAX - 4) / splits, "too many query heads and splits");
 
@@ -31,12 +38,14 @@ torch::Tensor decode(torch::Tensor q, torch::Tensor k, torch::Tensor v, int64_t 
     };
     launch_flash_decoding(ptr(q), ptr(k), ptr(v),
         reinterpret_cast<__nv_bfloat16*>(out.data_ptr<at::BFloat16>()),
-        partial.defined() ? partial.data_ptr<float>() : nullptr, rows, hq, hkv, tokens, splits);
+        partial.defined() ? partial.data_ptr<float>() : nullptr, rows, hq, hkv, tokens, splits, selected);
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     return out;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("decode", &decode, "GQA decode over a contiguous KV prefix",
-          py::arg("q"), py::arg("k"), py::arg("v"), py::arg("splits") = 1);
+          py::arg("q"), py::arg("k"), py::arg("v"), py::arg("splits") = 1,
+          py::arg("version") = py::none());
+    m.attr("NUM_VERSIONS") = DECODE_NUM_VERSIONS;
 }

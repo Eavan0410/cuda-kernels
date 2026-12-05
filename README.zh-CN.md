@@ -88,8 +88,8 @@ bash tools/run_all_l4.sh             # 加 --no-ncu 跳过性能分析
 
 ## 后续计划
 
-- [精确 Top-k 选择](reduction/topk/README.md) — 支持按位选择、直方图精确细化与确定性索引输出，待 L4 验证。
-- [GQA Flash-Decoding](attention/decode/README.md) — BF16 decode、FP32 online softmax 和可选的 split-K 合并，待 L4 验证。
+- [精确 Top-k 选择](reduction/topk/README.md) — 支持按位选择、直方图精确细化和共享内存候选压缩，待 L4 验证。
+- [GQA Flash-Decoding](attention/decode/README.md) — BF16 decode，支持 split-K、tile 级 online softmax 和 CTA 内 KV 复用，待 L4 验证。
 - 访存瓶颈的 GEMM 形状（M = 16、N = K = 4096，以及 K = 32）优化到约 80% 带宽
 - 残差加法与 RMSNorm 融合
 - RMSNorm / LayerNorm / Softmax 按行长选择 kernel；通过模板支持 bf16 和 fp16

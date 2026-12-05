@@ -88,11 +88,14 @@ bash tools/run_all_l4.sh             # add --no-ncu to skip profiling
 
 ## Next
 
+- [Exact Top-k Selection](reduction/topk/README.md) — exact radix and histogram-based selection with deterministic index output. L4 validation pending.
+- [GQA Flash-Decoding](attention/decode/README.md) — BF16 decode with FP32 online softmax and optional split-K merge. L4 validation pending.
 - Memory-bound GEMM shapes (M = 16, N = K = 4096 and K = 32) to about 80% bandwidth
 - Fused residual add + RMSNorm
 - Pick the RMSNorm / LayerNorm / Softmax kernel by row length; bf16 and fp16 through templates
 
 ## Credits
 
+- GQA Flash-Decoding and exact Top-k selection build on ideas explored for the Jiukun GPU Kernel Competition.
 - SGEMM v1/v2 and FlashAttention v0 are ported from my own homework for Columbia COMS 6998 High Performance Machine Learning (HW3, Part A matmul and Part C2 tiled attention), then changed to raw-pointer, multi-head, fp32 interfaces and added to the shared tests.
 - The L4 bandwidth of 300 GB/s is from the [NVIDIA Ada GPU architecture whitepaper](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf).

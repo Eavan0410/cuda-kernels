@@ -88,11 +88,14 @@ bash tools/run_all_l4.sh             # 加 --no-ncu 跳过性能分析
 
 ## 后续计划
 
+- [精确 Top-k 选择](reduction/topk/README.md) — 支持按位选择、直方图精确细化与确定性索引输出，待 L4 验证。
+- [GQA Flash-Decoding](attention/decode/README.md) — BF16 decode、FP32 online softmax 和可选的 split-K 合并，待 L4 验证。
 - 访存瓶颈的 GEMM 形状（M = 16、N = K = 4096，以及 K = 32）优化到约 80% 带宽
 - 残差加法与 RMSNorm 融合
 - RMSNorm / LayerNorm / Softmax 按行长选择 kernel；通过模板支持 bf16 和 fp16
 
 ## 致谢
 
+- GQA Flash-Decoding 和精确 Top-k 选择的设计思路来自我参加九坤 GPU 算子竞赛时的实践。
 - SGEMM v1/v2 和 FlashAttention v0 移植自我在 Columbia COMS 6998 High Performance Machine Learning 课程中的作业（HW3，Part A matmul 与 Part C2 tiled attention），之后改为裸指针、多头、fp32 接口，并纳入统一测试。
 - L4 显存带宽 300 GB/s 取自 [NVIDIA Ada GPU 架构白皮书](https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-V2.02.pdf)。

@@ -21,6 +21,8 @@ EXTS=(
   "rmsnorm|fused_kernel/RMSNorm/ext|test_rmsnorm.py|yes"
   "layernorm|fused_kernel/LayerNorm/ext|test_layernorm.py|yes"
   "topk_softmax|moe/topk_softmax/ext|test_topk_softmax.py|yes"
+  "topk_select|reduction/topk/ext|test_topk_select.py|yes"
+  "flash_decoding|attention/decode/ext|test_flash_decoding.py|yes"
 )
 
 nvidia-smi --query-gpu=name,driver_version,clocks.max.sm,clocks.max.mem --format=csv | tee "$OUT/gpu_info.txt"
